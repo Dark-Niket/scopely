@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Analysis — Scopely</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#0284C7',
+        'navy': '#1E293B',
+        'secondary-text': '#64748B',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#003351',
+        'secondary': '#1E293B',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#1E293B',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'success': '#0C875E',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#B36205',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-surface border-b border-border px-gutter-md h-14 flex items-center justify-between">
+      <a href="../landing-page/LandingPage.html" class="inline-flex items-center gap-2">
+        <span class="w-7 h-7 rounded bg-primary flex items-center justify-center text-on-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M20 7V5a1 1 0 0 0-1-1h-2"></path><path d="M4 17v2a1 1 0 0 0 1 1h2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-navy">Scopely</span>
+      </a>
+      <button type="button" onclick="document.getElementById(&#39;mobile-nav&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Toggle navigation" class="p-2 rounded text-navy hover:bg-surface-subtle">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="mobile-nav" class="hidden lg:flex w-full lg:w-60 shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex-col justify-between p-gutter-md min-h-0 lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../landing-page/LandingPage.html" class="hidden lg:inline-flex items-center gap-2.5 px-2 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+          <span class="w-7 h-7 rounded bg-primary flex items-center justify-center text-on-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M20 7V5a1 1 0 0 0-1-1h-2"></path><path d="M4 17v2a1 1 0 0 0 1 1h2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-navy">Scopely</span>
+        </a>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/MainDashboard.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg">New Analysis</span>
+          </a>
+          <a href="../analysis-results/AnalysisResults.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-secondary-text hover:bg-surface-subtle hover:text-navy font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">Recent Activity</span>
+          </a>
+          <div aria-disabled="true" class="flex items-center justify-between gap-2 px-3 py-2 rounded text-secondary-text cursor-not-allowed">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_quilt</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Templates</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-1.5 py-0.5 rounded bg-surface-subtle text-on-surface-subtle border border-border">Soon</span>
+          </div>
+        </nav>
+
+        <div class="border-t border-border pt-gutter-md flex flex-col gap-2">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text px-2">Active Sample</span>
+          <a href="../analysis-results/AnalysisResults.html" class="px-3 py-2 rounded border border-border bg-background hover:border-border-strong transition-colors duration-state-change flex flex-col gap-0.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-navy">Coffee Shop Website</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">5 confirmed · 6 missing</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-2 pt-gutter-md border-t border-border">
+        <div class="flex items-center gap-2 px-2 text-secondary-text">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Local session only</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col items-center justify-center px-gutter-md py-gutter-xl lg:px-gutter-xl">
+      <div class="w-full max-w-3xl flex flex-col gap-gutter-lg">
+
+        <header class="flex flex-col gap-2">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy">Let&#39;s clarify your next project.</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-secondary-text">
+            Paste an informal client email, message, or brief below. Scopely will separate confirmed facts from assumptions and list what still needs confirmation.
+          </p>
+        </header>
+
+        <!-- Focal Point: Large Request Input Card -->
+        <section class="bg-surface border border-border rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label for="request-input" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">Client Project Request</label>
+            <button type="button" id="clear-btn" class="hidden font-label text-label-md text-secondary-text hover:text-navy transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Clear text</span>
+            </button>
+          </div>
+
+          <textarea id="request-input" rows="7" maxlength="4000" placeholder="Paste your client&#39;s project request here..." class="w-full rounded border border-border bg-background p-gutter-md font-body text-body-lg text-navy placeholder:text-secondary-text focus:bg-surface focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 resize-y"></textarea>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-1">
+            <div class="flex items-center gap-gutter-md">
+              <span id="char-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary-text tabular-nums">0 / 4,000 characters</span>
+              <span class="inline-flex items-center gap-1.5 text-secondary-text">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Your request isn&#39;t saved by default.</span>
+              </span>
+            </div>
+
+            <a href="../analysis-loading/AnalysisLoading.html" id="analyse-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Analyse Request</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Example Request Suggestion -->
+        <section aria-label="Example request" class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text">Try an example request</span>
+          <button type="button" id="load-sample-btn" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="w-full text-left bg-surface border border-border rounded-md p-gutter-md shadow-sm hover:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue transition-colors duration-state-change flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-navy">Coffee Shop Website Request</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text text-pretty">
+                &#34;Build a modern website for my coffee shop. It should look premium, work on mobile, and be ready as soon as possible. I want customers to be able to see our menu and contact us.&#34;
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-primary font-label text-label-md shrink-0 mt-0.5">
+              <span data-design-text-token="label-md">Insert</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">north_east</span>
+            </span>
+          </button>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const input = document.getElementById('request-input');
+    const charCount = document.getElementById('char-count');
+    const clearBtn = document.getElementById('clear-btn');
+    const sampleBtn = document.getElementById('load-sample-btn');
+    const sampleText = "Build a modern website for my coffee shop. It should look premium, work on mobile, and be ready as soon as possible. I want customers to be able to see our menu and contact us.";
+
+    function updateCount() {
+      const len = input.value.length;
+      charCount.textContent = len.toLocaleString() + " / 4,000 characters";
+      clearBtn.classList.toggle('hidden', len === 0);
+    }
+
+    input.addEventListener('input', updateCount);
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      updateCount();
+      input.focus();
+    });
+    sampleBtn.addEventListener('click', () => {
+      input.value = sampleText;
+      updateCount();
+      input.focus();
+    });
+  </script>
+
+
+</body></html>

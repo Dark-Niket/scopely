@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deliverables Checklist — Coffee Shop Website — Scopely</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#0284C7',
+        'navy': '#1E293B',
+        'secondary-text': '#64748B',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#003351',
+        'secondary': '#1E293B',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#1E293B',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E293B',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'success': '#0C875E',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#B36205',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-surface border-b border-border px-gutter-md h-14 flex items-center justify-between">
+      <a href="../landing-page/LandingPage.html" class="inline-flex items-center gap-2">
+        <span class="w-7 h-7 rounded bg-primary flex items-center justify-center text-on-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M20 7V5a1 1 0 0 0-1-1h-2"></path><path d="M4 17v2a1 1 0 0 0 1 1h2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-navy">Scopely</span>
+      </a>
+      <button type="button" onclick="document.getElementById(&#39;mobile-nav&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Toggle navigation" class="p-2 rounded text-navy hover:bg-surface-subtle">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="mobile-nav" class="hidden lg:flex w-full lg:w-60 shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex-col justify-between p-gutter-md min-h-0 lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../landing-page/LandingPage.html" class="hidden lg:inline-flex items-center gap-2.5 px-2 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+          <span class="w-7 h-7 rounded bg-primary flex items-center justify-center text-on-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M20 7V5a1 1 0 0 0-1-1h-2"></path><path d="M4 17v2a1 1 0 0 0 1 1h2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-navy">Scopely</span>
+        </a>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/MainDashboard.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-secondary-text hover:bg-surface-subtle hover:text-navy font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg">New Analysis</span>
+          </a>
+          <a href="../analysis-results/AnalysisResults.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-navy hover:bg-surface-subtle font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">Recent Activity</span>
+          </a>
+          <div aria-disabled="true" class="flex items-center justify-between gap-2 px-3 py-2 rounded text-secondary-text cursor-not-allowed">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_quilt</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Templates</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md px-1.5 py-0.5 rounded bg-surface-subtle text-on-surface-subtle border border-border">Soon</span>
+          </div>
+        </nav>
+
+        <div class="border-t border-border pt-gutter-md flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text px-2 mb-1">Coffee Shop Website</span>
+          <a href="../analysis-results/AnalysisResults.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-secondary-text hover:bg-surface-subtle hover:text-navy font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Analysis Results</span>
+          </a>
+          <a href="../brief-editor/ProjectBriefEditor.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-secondary-text hover:bg-surface-subtle hover:text-navy font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Project Brief</span>
+          </a>
+          <a href="../deliverables-checklist/DeliverablesChecklist.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-lg">Deliverables</span>
+          </a>
+          <a href="../clarification-questions/ClarificationQuestions.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-secondary-text hover:bg-surface-subtle hover:text-navy font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">quiz</span>
+            <span data-design-text-token="label-lg">Questions</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hidden lg:flex flex-col gap-2 pt-gutter-md border-t border-border">
+        <div class="flex items-center gap-2 px-2 text-secondary-text">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Local session only</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Checklist Workspace -->
+    <main class="flex-1 min-w-0 px-gutter-md py-gutter-lg lg:px-gutter-xl lg:py-gutter-xl">
+      <div class="max-w-4xl mx-auto flex flex-col gap-gutter-lg">
+
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md pb-gutter-md border-b border-border">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy">Deliverables Checklist</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">
+              Track confirmed deliverables separately from items still awaiting client confirmation.
+            </p>
+          </div>
+          <a href="../clarification-questions/ClarificationQuestions.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-sm px-3.5 py-2 rounded bg-surface text-navy border border-border font-label text-label-lg shadow-sm hover:bg-surface-subtle transition-colors duration-state-change w-fit">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">quiz</span>
+            <span data-design-text-token="label-lg">Resolve Pending Items</span>
+          </a>
+        </header>
+
+        <!-- Progress Card -->
+        <section class="bg-surface border border-border rounded-md p-gutter-lg shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-navy">Checklist Progress</span>
+            <span id="progress-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-navy tabular-nums">2 of 8 completed (25%)</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+            <div id="progress-bar" class="h-full bg-success rounded-full transition-all duration-surface-enter" style="width: 25%"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+            <span class="inline-flex items-center gap-1.5 text-secondary-text font-body text-body-sm">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span>4 Confirmed Deliverables</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-secondary-text font-body text-body-sm">
+              <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+              <span>4 Pending Client Confirmation</span>
+            </span>
+          </div>
+        </section>
+
+        <!-- Group 1: Confirmed Deliverables -->
+        <section class="bg-surface border border-border rounded-md shadow-sm overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md bg-background border-b border-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-navy">Confirmed Deliverables</h2>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Confirmed</span>
+          </div>
+
+          <ul class="divide-y divide-border">
+            <li class="p-gutter-md lg:px-gutter-lg flex items-start justify-between gap-gutter-md">
+              <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" checked class="checklist-box rounded border-border-strong text-primary focus:ring-brand-blue">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="item-text font-label text-label-lg text-navy line-through opacity-70">Responsive website structure</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Desktop, tablet, and mobile-compatible layout</span>
+                </div>
+              </label>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md shrink-0">Confirmed</span>
+            </li>
+
+            <li class="p-gutter-md lg:px-gutter-lg flex items-start justify-between gap-gutter-md">
+              <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" checked class="checklist-box rounded border-border-strong text-primary focus:ring-brand-blue">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="item-text font-label text-label-lg text-navy line-through opacity-70">Coffee shop brand introduction</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Hero section introducing the coffee shop</span>
+                </div>
+              </label>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md shrink-0">Confirmed</span>
+            </li>
+
+            <li class="p-gutter-md lg:px-gutter-lg flex items-start justify-between gap-gutter-md">
+              <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" class="checklist-box rounded border-border-strong text-primary focus:ring-brand-blue">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="item-text font-label text-label-lg text-navy">Customer menu display</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Dedicated menu view readable on mobile devices</span>
+                </div>
+              </label>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md shrink-0">Confirmed</span>
+            </li>
+
+            <li class="p-gutter-md lg:px-gutter-lg flex items-start justify-between gap-gutter-md">
+              <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" class="checklist-box rounded border-border-strong text-primary focus:ring-brand-blue">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="item-text font-label text-label-lg text-navy">Customer contact section</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Accessible contact information or inquiry entry point</span>
+                </div>
+              </label>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md shrink-0">Confirmed</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Group 2: Pending Client Confirmation -->
+        <section class="bg-surface border border-border rounded-md shadow-sm overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md bg-background border-b border-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-warning" aria-hidden="true"></span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-navy">Requires Client Confirmation</h2>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Pending</span>
+          </div>
+
+          <ul class="divide-y divide-border">
+            <li class="p-gutter-md lg:px-gutter-lg flex items-start justify-between gap-gutter-md">
+              <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" class="checklist-box rounded border-border-strong text-primary focus:ring-brand-blue">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="item-text font-label text-label-lg text-navy">Final page count &amp; sitemap</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Single-page landing site vs. multi-page navigation</span>
+                </div>
+              </label>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md shrink-0">To be confirmed</span>
+            </li>
+
+            <li class="p-gutter-md lg:px-gutter-lg flex items-start justify-between gap-gutter-md">
+              <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" class="checklist-box rounded border-border-strong text-primary focus:ring-brand-blue">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="item-text font-label text-label-lg text-navy">Menu content &amp; CMS requirement</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Static menu vs. self-editable menu items and pricing</span>
+                </div>
+              </label>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md shrink-0">To be confirmed</span>
+            </li>
+
+            <li class="p-gutter-md lg:px-gutter-lg flex items-start justify-between gap-gutter-md">
+              <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" class="checklist-box rounded border-border-strong text-primary focus:ring-brand-blue">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="item-text font-label text-label-lg text-navy">Visual direction &amp; brand assets</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Clarify &#34;modern&#34; and &#34;premium&#34; expectations</span>
+                </div>
+              </label>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md shrink-0">Pending</span>
+            </li>
+
+            <li class="p-gutter-md lg:px-gutter-lg flex items-start justify-between gap-gutter-md">
+              <label class="flex items-center gap-3 cursor-pointer flex-1">
+                <input type="checkbox" class="checklist-box rounded border-border-strong text-primary focus:ring-brand-blue">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="label-lg" class="item-text font-label text-label-lg text-navy">Hosting, domain &amp; launch sign-off</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-text">Confirm ownership and acceptance criteria before launch</span>
+                </div>
+              </label>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md shrink-0">To be confirmed</span>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const boxes = document.querySelectorAll('.checklist-box');
+    const progressLabel = document.getElementById('progress-label');
+    const progressBar = document.getElementById('progress-bar');
+
+    function updateProgress() {
+      const total = boxes.length;
+      let checked = 0;
+      boxes.forEach(box => {
+        const text = box.closest('label').querySelector('.item-text');
+        if (box.checked) {
+          checked++;
+          text.classList.add('line-through', 'opacity-70');
+        } else {
+          text.classList.remove('line-through', 'opacity-70');
+        }
+      });
+      const pct = Math.round((checked / total) * 100);
+      progressLabel.textContent = checked + ' of ' + total + ' completed (' + pct + '%)';
+      progressBar.style.width = pct + '%';
+    }
+
+    boxes.forEach(box => box.addEventListener('change', updateProgress));
+  </script>
+
+
+</body></html>
