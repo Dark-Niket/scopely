@@ -7,7 +7,7 @@
 **Deliverables:** Documentation set, `.gitignore`, README, AGENTS, CONTRIBUTING, initial commit.
 **Acceptance criteria:** All 7 design files and design system inspected; inventory maps every screen; repo exists at `Dark-Niket/scopely`; `main` pushed.
 **Dependencies:** Design access, Git, GitHub auth.
-**Status:** COMPLETED (documentation), repo/push in M6.
+**Status:** COMPLETED
 
 ## M1 — Foundation and design system
 
@@ -61,4 +61,4 @@
 **Deliverables:** Published Phase 1 prototype.
 **Acceptance criteria:** Remote `main` contains verified commit; Definition of Done complete; report delivered.
 **Dependencies:** M5.
-**Status:** IN PROGRESS
+**Status:** COMPLETED

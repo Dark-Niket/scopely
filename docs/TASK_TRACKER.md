@@ -11,8 +11,8 @@ Last updated: 2026-12-05
 | P0-02 | Inspect environment (Node, Git, gh) | COMPLETED | DevOps | Node 22 installed locally; gh authenticated |
 | P0-03 | Create design inventory | COMPLETED | Design | `DESIGN_INVENTORY.md` |
 | P0-04 | Write product and technical docs | COMPLETED | Docs | Full docs set |
-| P0-05 | Initialise Git and GitHub repo | IN PROGRESS | DevOps | Repo name confirmed available |
-| P0-06 | Initial commit and push | NOT STARTED | DevOps | After quality gate |
+| P0-05 | Initialise Git and GitHub repo | COMPLETED | DevOps | `Dark-Niket/scopely`, public |
+| P0-06 | Initial commit and push | COMPLETED | DevOps | Five milestone commits on `main` |
 
 ## Phase 1 — Foundation
 
@@ -60,4 +60,4 @@ Last updated: 2026-12-05
 | P1-25 | Responsive + accessibility pass | COMPLETED | Design | Automated checks + keyboard/focus review; full SR audit deferred |
 | P1-26 | Unslop design polish review | COMPLETED | Design | Identity preserved; no AI-slop patterns |
 | P1-27 | Update docs, changelog, known issues | COMPLETED | Docs | Root docs + docs set |
-| P1-28 | Final commit and push | NOT STARTED | DevOps | Verify remote |
+| P1-28 | Final commit and push | COMPLETED | DevOps | Verified `origin/main` at release |
