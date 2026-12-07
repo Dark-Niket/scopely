@@ -1,162 +1,93 @@
-# API Contracts — Phase 2 Ready
+# API Contracts — Scopely Phase 2 (`/api/v1`)
 
-**Status:** Design only. No endpoint is implemented in Phase 1.
+**Status:** Phase 2 Specification (M0)
+**Base Path:** `/api/v1`
+**Content-Type:** `application/json`
+**Session:** `scopely_session` `HttpOnly` cookie (auto-issued if absent)
 
-Phase 1 calls `AnalysisService.analyse(input)` in-process. Phase 2 should expose the same contract over HTTP so the frontend service implementation changes without UI changes.
+## 1. Health Check
 
-## 1. Analyse a project request
+### `GET /api/v1/health`
+Returns service readiness (`status: "ok" | "degraded"`, `aiConfigured: boolean`, `databaseConfigured: boolean`). Never exposes secrets.
 
-`POST /api/analyses`
+## 2. Analyses
 
-### Request
+### `POST /api/v1/analyses`
+Submit a project request for AI analysis and persist the resulting project & analysis.
 
+**Request:**
 ```json
 {
   "request": "Build a modern website for my coffee shop...",
-  "clientName": "Optional string",
-  "projectName": "Optional string"
+  "projectTitle": "Optional custom title",
+  "forceRefresh": false
 }
 ```
+- `request`: string, trimmed, 20–4,000 characters.
+- `projectTitle`: optional string, max 200 characters.
+- `forceRefresh`: optional boolean (default `false`).
 
-Validation:
-- `request`: string, trimmed, 20–4000 characters.
-- `clientName`, `projectName`: optional, max 120 characters.
-- Content type: `application/json`.
-- Auth: required in Phase 2 (bearer session/token).
-
-### Response `201 Created`
-
+**Response `201 Created` (or `200 OK` if served from cache):**
 ```json
 {
   "data": {
-    "id": "an_01J...",
+    "id": "uuid",
+    "projectId": "uuid",
     "projectTitle": "Coffee Shop Website",
     "request": "Build a modern website for my coffee shop...",
-    "createdAt": "2026-12-05T16:00:00.000Z",
+    "createdAt": "2026-12-07T09:00:00.000Z",
     "engine": "ai",
-    "findings": [
-      {
-        "id": "f_website",
-        "status": "confirmed",
-        "statement": "Website requested",
-        "detail": null,
-        "quote": "Build a modern website for my coffee shop.",
-        "category": "deliverable"
-      },
-      {
-        "id": "f_modern",
-        "status": "unclear",
-        "statement": "\"Modern\"",
-        "detail": "Visual style, colour direction, and layout preferences are undefined.",
-        "quote": "Build a modern website for my coffee shop.",
-        "category": "constraint"
-      },
-      {
-        "id": "f_budget",
-        "status": "missing",
-        "statement": "Budget range",
-        "detail": "Prevents over-scoping beyond what the client can fund.",
-        "quote": null,
-        "category": "constraint"
-      }
-    ],
+    "source": "ai",
+    "metadata": {
+      "provider": "anthropic",
+      "model": "claude-3-5-haiku-latest",
+      "promptVersion": "scope-analysis-v1",
+      "durationMs": 1840,
+      "tokenUsage": { "inputTokens": 620, "outputTokens": 980, "totalTokens": 1600 },
+      "cached": false
+    },
+    "findings": [],
     "questions": [],
     "brief": [],
     "deliverables": [],
     "defaultChecked": []
-  },
-  "meta": {
-    "quoteVerification": { "checked": 8, "passed": 8, "failed": 0 },
-    "model": "provider/model",
-    "latencyMs": 4200,
-    "warnings": []
   }
 }
 ```
 
-### Errors
+### `GET /api/v1/analyses/:id`
+Retrieve a stored analysis owned by the current session. Returns `200 OK` or `404`.
 
-| Status | Code | Meaning |
-| --- | --- | --- |
-| 400 | `INVALID_REQUEST` | Schema validation failed |
-| 401 | `UNAUTHENTICATED` | Missing/expired session |
-| 413 | `REQUEST_TOO_LARGE` | Over 4,000 characters |
-| 422 | `ANALYSIS_UNPROCESSABLE` | Input has no analysable project content |
-| 429 | `RATE_LIMITED` | Quota exceeded; include `Retry-After` |
-| 502 | `PROVIDER_ERROR` | Upstream AI failure |
-| 504 | `PROVIDER_TIMEOUT` | Upstream timeout |
+## 3. Projects
 
-Error envelope:
+### `GET /api/v1/projects`
+List projects owned by the current session, ordered by `updatedAt DESC` (limit 20).
 
-```json
-{
-  "error": {
-    "code": "INVALID_REQUEST",
-    "message": "Request must be at least 20 characters.",
-    "fieldErrors": { "request": ["Request must be at least 20 characters."] }
-  }
-}
-```
+### `POST /api/v1/projects`
+Create a project record without running AI analysis.
 
-## 2. List analyses
+### `GET /api/v1/projects/:id`
+Retrieve project details + latest analysis + brief + deliverables + questions. Returns `404` / `403` if not owned.
 
-`GET /api/analyses?cursor=...&limit=20`
+### `PATCH /api/v1/projects/:id`
+Update `title` or `status` (`draft | in_review | clarified | archived`), or update a finding statement (`findingId`, `statement`).
 
-Returns summaries only:
+### `DELETE /api/v1/projects/:id`
+Delete a project and cascade-delete all associated analyses, findings, questions, deliverables, and briefs.
 
-```json
-{
-  "data": [
-    {
-      "id": "an_01J...",
-      "projectTitle": "Coffee Shop Website",
-      "createdAt": "2026-12-05T16:00:00.000Z",
-      "counts": { "confirmed": 5, "unclear": 3, "missing": 6, "questions": 6 }
-    }
-  ],
-  "nextCursor": null
-}
-```
+## 4. Brief, Questions & Deliverables
 
-## 3. Get one analysis
+### `GET /api/v1/projects/:id/brief`
+Retrieve the editable project brief.
 
-`GET /api/analyses/:id` → same shape as the create response `data`, including current saved brief overrides and checklist state.
+### `PATCH /api/v1/projects/:id/brief`
+Save edits to `title` and/or `fields` (`Partial<Record<BriefFieldId, string>>`). Never triggers AI re-analysis.
 
-## 4. Save brief edits
+### `GET /api/v1/projects/:id/questions`
+Retrieve clarification questions for the project's latest analysis.
 
-`PUT /api/analyses/:id/brief`
+### `PATCH /api/v1/projects/:id/questions/:questionId`
+Update `reviewStatus` (`open | sent | resolved | dismissed`) and optional `clientAnswer`.
 
-```json
-{
-  "title": "Coffee Shop Website",
-  "fields": { "overview": "…", "timeline": "…" }
-}
-```
-
-Response: `200` with updated brief fields. Only fields present are updated.
-
-## 5. Checklist state
-
-`PUT /api/analyses/:id/checklist`
-
-```json
-{ "checked": ["d_responsive", "d_brand"] }
-```
-
-## 6. Export (Phase 3)
-
-`POST /api/analyses/:id/exports` with `{ "format": "pdf" | "docx" }` → `202` with export job. Not part of Phase 1.
-
-## 7. Non-negotiable response invariants
-
-1. `status` is exactly one of `confirmed`, `unclear`, `missing`.
-2. `quote` is a non-empty verbatim substring of `request` for confirmed/unclear.
-3. `quote` is `null` for missing.
-4. The server verifies quotes after generation and removes/quarantines violations.
-5. No finding may be silently inferred from general knowledge. Uncertain output must use `unclear` or `missing`.
-6. Questions reference a finding id or a missing field; they never invent client statements.
-7. Response ordering is stable: findings grouped by status, questions by priority.
-
-## 8. Compatibility with Phase 1 types
-
-The Phase 1 `AnalysisResult` matches this envelope's `data`. `engine` is `"mock"` in Phase 1 and `"ai"` in Phase 2. Clients should treat unknown engines as opaque strings.
+### `PATCH /api/v1/projects/:id/deliverables/:deliverableId`
+Toggle or set `isCompleted` (`boolean`) on a deliverable checklist item.

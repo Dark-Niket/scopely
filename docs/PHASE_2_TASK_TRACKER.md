@@ -1,0 +1,24 @@
+# Phase 2 Task Tracker
+
+**Statuses:** NOT STARTED · IN PROGRESS · BLOCKED · IN REVIEW · COMPLETED
+**Last updated:** 2026-12-07
+
+| ID | Milestone | Task | Status | Notes |
+| --- | --- | --- | --- | --- |
+| P2-01 | M0 | Inspect Phase 1 codebase and docs | COMPLETED | Audited `main` @ `9e58909` |
+| P2-02 | M0 | Write `PHASE_2_AUDIT.md` | COMPLETED | |
+| P2-03 | M0 | Evaluate tech stack & write `PHASE_2_ARCHITECTURE.md` | COMPLETED | Next.js API + Anthropic + PostgreSQL/Drizzle |
+| P2-04 | M0 | Write `BACKEND_DESIGN.md`, `AI_ARCHITECTURE.md`, `DATABASE_SCHEMA.md` | COMPLETED | |
+| P2-05 | M0 | Write `AI_PROMPT_DESIGN.md`, `AI_EVALUATION.md`, `ERROR_HANDLING.md` | COMPLETED | |
+| P2-06 | M0 | Update `SECURITY.md`, `API_CONTRACTS.md`, `DATA_MODELS.md`, `DECISIONS.md` | COMPLETED | |
+| P2-07 | M0 | Write `PRIVACY_AND_DATA_RETENTION.md`, `MIGRATION_PLAN.md`, roadmap, milestones | COMPLETED | |
+| P2-08 | M1 | Install Phase 1 + Phase 2 npm dependencies | NOT STARTED | |
+| P2-09 | M1 | Implement server env, logger, rate limiter, session cookie | NOT STARTED | |
+| P2-10 | M1 | Implement Drizzle schema, DB client, migrations, `/api/v1/health` | NOT STARTED | |
+| P2-11 | M2 | Implement `AIProvider`, `AnthropicProvider`, `scope-analysis-v1` prompt | NOT STARTED | |
+| P2-12 | M2 | Implement 8-step pipeline & quote/schema output validator | NOT STARTED | |
+| P2-13 | M2 | Implement `POST /api/v1/analyses` | NOT STARTED | |
+| P2-14 | M3 | Implement DB repositories & `/api/v1/projects/*` routes | NOT STARTED | |
+| P2-15 | M4 | Implement `ApiAnalysisService` & wire frontend screens | NOT STARTED | |
+| P2-16 | M5 | Add security headers, AI eval dataset, integration & e2e tests | NOT STARTED | |
+| P2-17 | M6 | Verify production build, update `CHANGELOG.md`, commit & push | NOT STARTED | |
