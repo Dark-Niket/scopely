@@ -2,10 +2,11 @@ import "server-only";
 
 import { getServerEnv } from "@/server/config/env";
 import { ApiError } from "@/server/http/errors";
+import { aiRawAnalysisSchema } from "./output-validator";
 import { SCOPE_ANALYSIS_TOOL } from "./prompts/scope-analysis-v1";
 import type { AIAnalysisRawResponse, AIProvider } from "./provider";
 
-const DEFAULT_TIMEOUT_MS = 30_000;
+const DEFAULT_TIMEOUT_MS = 15_000;
 
 export class GeminiProvider implements AIProvider {
   readonly name = "gemini";
@@ -92,6 +93,13 @@ export class GeminiProvider implements AIProvider {
       }
 
       const payload = JSON.parse(text);
+      if (!aiRawAnalysisSchema.safeParse(payload).success) {
+        throw new ApiError(
+          "AI_PROVIDER_ERROR",
+          502,
+          "Gemini returned output that did not match the required schema.",
+        );
+      }
       const usage = data.usageMetadata;
 
       return {

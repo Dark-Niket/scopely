@@ -19,7 +19,11 @@ const rawFindingSchema = z.object({
   id: z.string().trim().min(1).max(64),
   status: z.enum(FINDING_STATUSES),
   statement: z.string().trim().min(1).max(500),
-  detail: z.string().trim().max(1000).optional().default(""),
+  detail: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => v?.trim() ?? ""),
   quote: z.string().nullable(),
   category: z.enum(FINDING_CATEGORIES),
 });
@@ -36,7 +40,11 @@ const rawQuestionSchema = z.object({
 const rawBriefFieldSchema = z.object({
   id: z.enum(BRIEF_FIELD_IDS),
   label: z.string().trim().min(1).max(100),
-  value: z.string().trim().max(2000),
+  value: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => v?.trim() || "To be confirmed."),
   status: z.enum(["confirmed", "partial", "unclear", "missing"]),
   statusLabel: z.string().trim().min(1).max(64),
 });

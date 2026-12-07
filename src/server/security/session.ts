@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { NextResponse } from "next/server";
 import { getServerEnv } from "@/server/config/env";
 
@@ -32,23 +32,28 @@ function verifySignedSession(raw: string, secret: string): string | null {
 export interface SessionContext {
   sessionId: string;
   isNew: boolean;
+  isSecure: boolean;
 }
 
 export async function getOrCreateSession(): Promise<SessionContext> {
   const cookieStore = await cookies();
+  const headerStore = await headers();
+  const isSecure =
+    headerStore.get("x-forwarded-proto") === "https" ||
+    process.env.FORCE_SECURE_COOKIE === "true";
   const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const { sessionSecret } = getServerEnv();
 
   if (raw) {
     if (sessionSecret) {
       const verified = verifySignedSession(raw, sessionSecret);
-      if (verified) return { sessionId: verified, isNew: false };
+      if (verified) return { sessionId: verified, isNew: false, isSecure };
     } else if (/^[0-9a-f-]{36}$/i.test(raw)) {
-      return { sessionId: raw, isNew: false };
+      return { sessionId: raw, isNew: false, isSecure };
     }
   }
 
-  return { sessionId: randomUUID(), isNew: true };
+  return { sessionId: randomUUID(), isNew: true, isSecure };
 }
 
 export function attachSessionCookie(
@@ -64,7 +69,7 @@ export function attachSessionCookie(
   response.cookies.set(SESSION_COOKIE_NAME, value, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: session.isSecure,
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
   });

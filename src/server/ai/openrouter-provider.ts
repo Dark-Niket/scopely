@@ -22,11 +22,13 @@ export class OpenRouterProvider implements AIProvider {
 
     const resolvedModel = model ?? env.openrouterModel;
     const enforceFree = freeOnly ?? env.openrouterFreeOnly;
-    if (enforceFree && !resolvedModel.endsWith(":free")) {
+    const isFreeModel =
+      resolvedModel === "openrouter/free" || resolvedModel.endsWith(":free");
+    if (enforceFree && !isFreeModel) {
       throw new ApiError(
         "VALIDATION_ERROR",
         400,
-        "OpenRouter is configured for free models only (model must end with ':free').",
+        "OpenRouter is configured for free models only (model must be 'openrouter/free' or end with ':free').",
       );
     }
 

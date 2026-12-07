@@ -1,11 +1,12 @@
 import "server-only";
 
 import { ApiError } from "@/server/http/errors";
+import { aiRawAnalysisSchema } from "./output-validator";
 import { SCOPE_ANALYSIS_TOOL } from "./prompts/scope-analysis-v1";
 import type { AIAnalysisRawResponse, AIProvider } from "./provider";
 
-const DEFAULT_TIMEOUT_MS = 30_000;
-const MAX_RETRIES = 2;
+const DEFAULT_TIMEOUT_MS = 12_000;
+const MAX_RETRIES = 0;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -23,6 +24,7 @@ export interface OpenAICompatConfig {
   endpointUrl: string;
   apiKey: string;
   model: string;
+  useTools?: boolean;
   extraHeaders?: Record<string, string>;
 }
 
@@ -72,24 +74,30 @@ export class OpenAICompatProvider implements AIProvider {
             messages: [
               {
                 role: "system",
-                content: `${params.systemPrompt}\n\nAlways call the submit_scope_analysis function or return valid JSON matching its schema.`,
+                content: this.config.useTools
+                  ? `${params.systemPrompt}\n\nAlways call the submit_scope_analysis function.`
+                  : `${params.systemPrompt}\n\nReturn ONLY a valid JSON object (no markdown fences, no commentary) matching this JSON schema:\n${JSON.stringify(SCOPE_ANALYSIS_TOOL.input_schema)}`,
               },
               { role: "user", content: params.userPrompt },
             ],
-            tools: [
-              {
-                type: "function",
-                function: {
-                  name: SCOPE_ANALYSIS_TOOL.name,
-                  description: SCOPE_ANALYSIS_TOOL.description,
-                  parameters: SCOPE_ANALYSIS_TOOL.input_schema,
-                },
-              },
-            ],
-            tool_choice: {
-              type: "function",
-              function: { name: SCOPE_ANALYSIS_TOOL.name },
-            },
+            ...(this.config.useTools
+              ? {
+                  tools: [
+                    {
+                      type: "function",
+                      function: {
+                        name: SCOPE_ANALYSIS_TOOL.name,
+                        description: SCOPE_ANALYSIS_TOOL.description,
+                        parameters: SCOPE_ANALYSIS_TOOL.input_schema,
+                      },
+                    },
+                  ],
+                  tool_choice: {
+                    type: "function",
+                    function: { name: SCOPE_ANALYSIS_TOOL.name },
+                  },
+                }
+              : {}),
           }),
           signal: controller.signal,
         });
@@ -148,6 +156,14 @@ export class OpenAICompatProvider implements AIProvider {
             "AI_PROVIDER_ERROR",
             502,
             `${this.name} did not return structured analysis output.`,
+          );
+        }
+
+        if (!aiRawAnalysisSchema.safeParse(payload).success) {
+          throw new ApiError(
+            "AI_PROVIDER_ERROR",
+            502,
+            `${this.name} returned output that did not match the required schema.`,
           );
         }
 

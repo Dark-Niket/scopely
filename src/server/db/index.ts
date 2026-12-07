@@ -19,10 +19,16 @@ export function getDb(): ScopelyDb | null {
   if (!databaseUrl) return null;
 
   if (!dbInstance) {
+    const needsSsl =
+      databaseUrl.includes("supabase.co") ||
+      databaseUrl.includes("supabase.com") ||
+      databaseUrl.includes("sslmode=require") ||
+      process.env.NODE_ENV === "production";
     pool = new Pool({
       connectionString: databaseUrl,
       max: 10,
       idleTimeoutMillis: 30_000,
+      ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
     dbInstance = drizzle(pool, { schema });
   }

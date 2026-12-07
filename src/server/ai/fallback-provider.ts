@@ -9,21 +9,19 @@ import { OpenRouterProvider } from "./openrouter-provider";
 import type { AIAnalysisRawResponse, AIProvider } from "./provider";
 
 export const DEFAULT_OPENROUTER_FREE_MODELS = [
+  "openrouter/free",
   "meta-llama/llama-3.3-70b-instruct:free",
-  "qwen/qwen-2.5-72b-instruct:free",
-  "google/gemma-2-9b-it:free",
-  "mistralai/mistral-7b-instruct:free",
 ];
 
 export const DEFAULT_GROQ_FREE_MODELS = [
-  "llama-3.3-70b-versatile",
-  "llama-3.1-8b-instant",
-  "gemma2-9b-it",
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.8-27b",
 ];
 
 export const DEFAULT_GEMINI_MODELS = [
+  "gemini-2.5-flash",
   "gemini-2.0-flash",
-  "gemini-1.5-flash",
 ];
 
 function isFailoverEligible(err: unknown): boolean {
@@ -113,7 +111,7 @@ export function buildDefaultFailoverChain(): ProviderCandidate[] {
   if (env.openrouterApiKey) {
     const models = Array.from(
       new Set([env.openrouterModel, ...DEFAULT_OPENROUTER_FREE_MODELS]),
-    ).filter((m) => m.endsWith(":free"));
+    ).filter((m) => m === "openrouter/free" || m.endsWith(":free"));
 
     for (const model of models) {
       candidates.push({

@@ -6,6 +6,34 @@ import { OpenRouterProvider } from "./openrouter-provider";
 import { GroqProvider } from "./groq-provider";
 import { GeminiProvider } from "./gemini-provider";
 
+function validPayload(title: string) {
+  return {
+    projectTitle: title,
+    findings: [
+      {
+        id: "f1",
+        status: "confirmed",
+        statement: "Website requested",
+        detail: "",
+        quote: "Build a website",
+        category: "deliverable",
+      },
+    ],
+    questions: [],
+    brief: [
+      {
+        id: "overview",
+        label: "Project Overview",
+        value: "Website project",
+        status: "confirmed",
+        statusLabel: "Confirmed",
+      },
+    ],
+    deliverables: [],
+    defaultChecked: [],
+  };
+}
+
 describe("AI Provider Adapters", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -18,12 +46,13 @@ describe("AI Provider Adapters", () => {
   });
 
   it("OpenRouterProvider parses tool_calls structured response", async () => {
+    const expected = validPayload("Test");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
         new Response(
           JSON.stringify({
-            model: "meta-llama/llama-3.3-70b-instruct:free",
+            model: "openrouter/free",
             choices: [
               {
                 message: {
@@ -31,7 +60,7 @@ describe("AI Provider Adapters", () => {
                     {
                       function: {
                         name: "submit_scope_analysis",
-                        arguments: JSON.stringify({ projectTitle: "Test" }),
+                        arguments: JSON.stringify(expected),
                       },
                     },
                   ],
@@ -47,7 +76,7 @@ describe("AI Provider Adapters", () => {
 
     const provider = new OpenRouterProvider(
       "sk-or-test",
-      "meta-llama/llama-3.3-70b-instruct:free",
+      "openrouter/free",
       true,
     );
     const res = await provider.analyseScope({
@@ -57,21 +86,22 @@ describe("AI Provider Adapters", () => {
     });
 
     expect(res.provider).toBe("openrouter");
-    expect(res.payload).toEqual({ projectTitle: "Test" });
+    expect(res.payload).toEqual(expected);
     expect(res.tokenUsage?.totalTokens).toBe(30);
   });
 
   it("GroqProvider parses structured response", async () => {
+    const expected = validPayload("Groq Site");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
         new Response(
           JSON.stringify({
-            model: "llama-3.3-70b-versatile",
+            model: "openai/gpt-oss-120b",
             choices: [
               {
                 message: {
-                  content: JSON.stringify({ projectTitle: "Groq Site" }),
+                  content: JSON.stringify(expected),
                 },
               },
             ],
@@ -81,7 +111,7 @@ describe("AI Provider Adapters", () => {
       ),
     );
 
-    const provider = new GroqProvider("gsk-test", "llama-3.3-70b-versatile");
+    const provider = new GroqProvider("gsk-test", "openai/gpt-oss-120b");
     const res = await provider.analyseScope({
       request: "Build a website",
       systemPrompt: "sys",
@@ -89,10 +119,11 @@ describe("AI Provider Adapters", () => {
     });
 
     expect(res.provider).toBe("groq");
-    expect(res.payload).toEqual({ projectTitle: "Groq Site" });
+    expect(res.payload).toEqual(expected);
   });
 
   it("GeminiProvider parses JSON response from Google AI Studio", async () => {
+    const expected = validPayload("Gemini Site");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -101,7 +132,7 @@ describe("AI Provider Adapters", () => {
             candidates: [
               {
                 content: {
-                  parts: [{ text: JSON.stringify({ projectTitle: "Gemini Site" }) }],
+                  parts: [{ text: JSON.stringify(expected) }],
                 },
               },
             ],
@@ -116,7 +147,7 @@ describe("AI Provider Adapters", () => {
       ),
     );
 
-    const provider = new GeminiProvider("gem-test", "gemini-2.0-flash");
+    const provider = new GeminiProvider("gem-test", "gemini-2.5-flash");
     const res = await provider.analyseScope({
       request: "Build a website",
       systemPrompt: "sys",
@@ -124,7 +155,7 @@ describe("AI Provider Adapters", () => {
     });
 
     expect(res.provider).toBe("gemini");
-    expect(res.payload).toEqual({ projectTitle: "Gemini Site" });
+    expect(res.payload).toEqual(expected);
     expect(res.tokenUsage?.totalTokens).toBe(30);
   });
 });

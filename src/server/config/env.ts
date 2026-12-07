@@ -50,17 +50,16 @@ export function getServerEnv(): ServerEnv {
       process.env.ANTHROPIC_MODEL?.trim() || "claude-3-5-haiku-latest",
     openrouterApiKey: process.env.OPENROUTER_API_KEY?.trim() || null,
     openrouterModel:
-      process.env.OPENROUTER_MODEL?.trim() ||
-      "meta-llama/llama-3.3-70b-instruct:free",
+      process.env.OPENROUTER_MODEL?.trim() || "openrouter/free",
     openrouterFreeOnly:
       process.env.OPENROUTER_FREE_ONLY?.trim().toLowerCase() !== "false",
     geminiApiKey:
       process.env.GEMINI_API_KEY?.trim() ||
       process.env.GOOGLE_API_KEY?.trim() ||
       null,
-    geminiModel: process.env.GEMINI_MODEL?.trim() || "gemini-2.0-flash",
+    geminiModel: process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
     groqApiKey: process.env.GROQ_API_KEY?.trim() || null,
-    groqModel: process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile",
+    groqModel: process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b",
     databaseUrl: process.env.DATABASE_URL?.trim() || null,
     sessionSecret: process.env.SESSION_SECRET?.trim() || null,
   };
