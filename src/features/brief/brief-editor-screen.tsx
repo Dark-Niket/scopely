@@ -21,6 +21,7 @@ import {
 } from "@/types/analysis";
 import { useCurrentAnalysisView, useHydrated } from "@/store/hooks";
 import { useWorkspaceStore } from "@/store/workspace";
+import { syncBriefEdit } from "@/services/analysis";
 import Link from "next/link";
 
 type SaveState = "draft" | "unsaved" | "saved";
@@ -122,7 +123,15 @@ export function BriefEditorScreen() {
   function handleSave() {
     saveBrief(analysis.id, { title, fields: values });
     setSaveState("saved");
-    showToast("Project brief changes saved locally");
+    if (analysis.projectId) {
+      void syncBriefEdit(analysis.projectId, { title, fields: values })
+        .then(() => showToast("Project brief saved"))
+        .catch(() =>
+          showToast("Saved locally, but server sync failed", "error"),
+        );
+    } else {
+      showToast("Project brief changes saved locally");
+    }
   }
 
   async function handleCopy() {

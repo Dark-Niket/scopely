@@ -99,11 +99,21 @@ export class MockAnalysisService implements AnalysisService {
   }
 }
 
+import { ApiAnalysisService } from "../api-client";
+
 let instance: AnalysisService | null = null;
+
+export function isMockModeEnabled(): boolean {
+  if (process.env.NEXT_PUBLIC_ANALYSIS_MODE === "mock") return true;
+  if (process.env.NEXT_PUBLIC_ANALYSIS_MODE === "api") return false;
+  return process.env.NODE_ENV === "test";
+}
 
 export function getAnalysisService(): AnalysisService {
   if (!instance) {
-    instance = new MockAnalysisService();
+    instance = isMockModeEnabled()
+      ? new MockAnalysisService()
+      : new ApiAnalysisService();
   }
   return instance;
 }

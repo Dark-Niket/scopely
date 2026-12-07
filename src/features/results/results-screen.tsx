@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import type { Finding, FindingStatus } from "@/types/analysis";
 import { useCurrentAnalysisView, useHydrated } from "@/store/hooks";
 import { useWorkspaceStore } from "@/store/workspace";
+import { syncFindingEdit } from "@/services/analysis";
 
 type Filter = "all" | FindingStatus;
 
@@ -119,6 +120,19 @@ export function ResultsScreen() {
               </h1>
               <Badge tone="success" dot>
                 Analysis Complete
+              </Badge>
+              <Badge
+                tone={
+                  analysis.source === "mock" || analysis.engine === "mock"
+                    ? "warning"
+                    : "neutral"
+                }
+              >
+                {analysis.source === "cache"
+                  ? "Cached Result"
+                  : analysis.engine === "mock"
+                    ? "Mock Simulation"
+                    : "AI Analysis"}
               </Badge>
             </div>
             <p className="font-body text-body-sm text-secondary-text">
@@ -360,8 +374,17 @@ export function ResultsScreen() {
           onClose={() => setEditing(null)}
           onSave={(statement) => {
             updateFinding(analysis.id, editing.id, statement);
+            const findingId = editing.id;
             setEditing(null);
-            showToast("Finding updated");
+            if (analysis.projectId) {
+              void syncFindingEdit(analysis.projectId, findingId, statement)
+                .then(() => showToast("Finding updated"))
+                .catch(() =>
+                  showToast("Saved locally, but server sync failed", "error"),
+                );
+            } else {
+              showToast("Finding updated");
+            }
           }}
         />
       ) : null}

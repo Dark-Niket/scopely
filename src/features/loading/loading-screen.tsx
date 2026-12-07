@@ -18,7 +18,7 @@ import {
 import { BrandMark } from "@/components/brand-mark";
 import { WorkspaceSkeleton } from "@/components/empty-state";
 import { Button, buttonStyles } from "@/components/ui/button";
-import { getAnalysisService } from "@/services/analysis";
+import { getAnalysisService, isMockModeEnabled } from "@/services/analysis";
 import { useHydrated, usePendingRequest } from "@/store/hooks";
 import { useWorkspaceStore } from "@/store/workspace";
 import type { AnalysisResult } from "@/types/analysis";
@@ -44,6 +44,7 @@ export function LoadingScreen() {
 
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<Status>("working");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [skip, setSkip] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -60,8 +61,13 @@ export function LoadingScreen() {
       const result = await pending;
       addAnalysis(result);
       router.replace("/analysis/results");
-    } catch {
+    } catch (err) {
       finishing.current = false;
+      setErrorMessage(
+        err instanceof Error && err.message
+          ? err.message
+          : "Your request is still here. Retry the analysis, or go back and edit it.",
+      );
       setStatus("error");
     }
   }, [addAnalysis, router]);
@@ -70,7 +76,10 @@ export function LoadingScreen() {
     if (!hydrated || !request || status !== "working") return;
 
     let active = true;
-    const promise = getAnalysisService().analyse(request);
+    const controller = new AbortController();
+    const promise = getAnalysisService().analyse(request, {
+      signal: controller.signal,
+    });
     // Avoid an unhandled rejection before `finish` awaits the promise.
     promise.catch(() => undefined);
     analysisPromise.current = promise;
@@ -89,6 +98,7 @@ export function LoadingScreen() {
 
     return () => {
       active = false;
+      controller.abort();
       clearInterval(interval);
     };
   }, [hydrated, request, status, attempt, finish]);
@@ -193,7 +203,8 @@ export function LoadingScreen() {
             </h1>
             <p className="font-body text-body-md text-secondary-text">
               {status === "error"
-                ? "Your request is still here. Retry the analysis, or go back and edit it."
+                ? (errorMessage ??
+                  "Your request is still here. Retry the analysis, or go back and edit it.")
                 : "Separating confirmed facts from assumptions and identifying scope gaps."}
             </p>
           </div>
@@ -304,7 +315,9 @@ export function LoadingScreen() {
 
       <footer className="mx-auto w-full max-w-5xl text-center">
         <span className="font-body text-body-sm text-secondary-text">
-          Analysed locally in this browser. Nothing leaves your device.
+          {isMockModeEnabled()
+            ? "Simulated locally in mock mode. Nothing leaves your device."
+            : "Analysed securely via Scopely API. Requests are never auto-confirmed without quotes."}
         </span>
       </footer>
     </div>

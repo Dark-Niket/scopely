@@ -71,3 +71,40 @@
 - **Decision:** Apply unslop in light-polish mode: keep palette, typography, layout, and components; enforce one icon set, consistent 4px spacing, quiet motion, no decorative effects, and precise copy.
 - **Alternatives:** Full unslop direction change (would violate design fidelity), ignore unslop.
 - **Consequences:** The prototype stays faithful to the handed-off designs while removing any incidental slop introduced during implementation.
+
+
+## ADR-009 — Next.js Route Handlers as a Modular Monolith Backend
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+- **Context:** Phase 2 requires server-side APIs, secret protection, and persistence without introducing unnecessary microservice operational complexity.
+- **Decision:** Implement `/api/v1/*` using Next.js 15 App Router Route Handlers backed by `src/server/**` domain modules.
+- **Alternatives:** Standalone Express/Fastify server, Python FastAPI service.
+- **Consequences:** Single deployment unit, shared Zod schemas and TypeScript contracts, strict `server-only` isolation for secrets.
+
+## ADR-010 — Anthropic Claude behind an `AIProvider` Abstraction
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+- **Context:** Phase 2 requires real structured LLM analysis with strict adherence to quotation and negative-assumption rules. `ANTHROPIC_API_KEY` is configured in the environment.
+- **Decision:** Use `@anthropic-ai/sdk` (`claude-3-5-haiku-latest` default) behind a provider-agnostic `AIProvider` interface (`src/server/ai/provider.ts`).
+- **Alternatives:** Direct OpenAI SDK coupling, Gemini SDK coupling, local Ollama.
+- **Consequences:** Fast structured tool-use output with low token cost and easy future swapping to OpenAI or Gemini.
+
+## ADR-011 — PostgreSQL with Drizzle ORM for Persistent Storage
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+- **Context:** Projects, analyses, findings, questions, deliverables, and briefs require relational integrity, transactions, and migrations.
+- **Decision:** PostgreSQL accessed via Drizzle ORM (`drizzle-orm` + `pg` + `drizzle-kit`).
+- **Alternatives:** Prisma (binary engine overhead), SQLite (poor cloud/multi-instance story), MongoDB (weak relational integrity).
+- **Consequences:** Type-safe SQL queries, explicit SQL migrations in `drizzle/`, compatible with local Postgres, Supabase, or Neon.
+
+## ADR-012 — Anonymous HttpOnly Session Cookie for MVP Ownership
+
+- **Date:** 2026-12-07
+- **Status:** Accepted
+- **Context:** Phase 2 MVP does not require user accounts, yet shared database records must be isolated per visitor.
+- **Decision:** Issue a `scopely_session` `HttpOnly`, `SameSite=Lax` cookie and scope all project/analysis queries by `session_id`.
+- **Alternatives:** Global unauthenticated access (insecure cross-user leakage), full OAuth/password auth (out of scope for MVP).
+- **Consequences:** Simple zero-friction UX with server-side isolation; clearing cookies forfeits server session access until Phase 3 adds user accounts.

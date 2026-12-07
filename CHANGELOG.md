@@ -2,6 +2,21 @@
 
 All notable changes to Scopely are recorded here. The project follows a lightweight version of Keep a Changelog and uses semantic versioning for the prototype.
 
+## [0.2.0] — 2026-12-07
+
+Phase 2: Backend API, AI Integration, and Persistent Data.
+
+### Added
+
+- Versioned `/api/v1/*` backend Route Handlers (`health`, `analyses`, `projects`, `brief`, `questions`, `deliverables`).
+- Provider-agnostic `AIProvider` abstraction with adapters for OpenRouter (enforcing `:free` models), Groq, Google AI Studio (Gemini), and Anthropic Claude.
+- Versioned prompt architecture (`scope-analysis-v1`) with XML untrusted-input isolation for prompt-injection resistance.
+- Server-side `output-validator.ts` enforcing Zod schema validity, verbatim quote verification, and automatic rejection of fabricated quotes.
+- PostgreSQL + Drizzle ORM schema and initial SQL migration (`drizzle/0000_rare_barracuda.sql`) for `projects`, `analyses`, `findings`, `clarification_questions`, `deliverables`, and `project_briefs`.
+- Anonymous `HttpOnly` session cookie isolation (`scopely_session`), sliding-window rate limiting, and structured JSON logging without request-body leakage.
+- `ApiAnalysisService` and frontend API sync for finding edits, brief saves, and deliverable toggles, with honest error reporting and source badges (`AI Analysis`, `Cached Result`, `Mock Simulation`).
+- 9-scenario AI evaluation dataset (`tests/eval/dataset.json`), security headers in `next.config.ts`, and `.github/workflows/ci.yml`.
+
 ## [0.1.0] — 2026-12-05
 
 First complete Phase 1 frontend prototype.

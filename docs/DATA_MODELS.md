@@ -186,3 +186,34 @@ Expected classification:
 5. Brief contains exactly the ten defined fields in the defined order.
 6. Deliverables are split into the two groups; `defaultChecked` refers to existing deliverables.
 7. Determinism: same normalised input + same sample id ⇒ same findings (excluding `createdAt` and generated id).
+
+
+## 11. Phase 2 Extensions
+
+```ts
+export interface FindingEvidence {
+  quote: string | null;
+  verified: boolean;
+}
+
+export type AnalysisSource = "ai" | "mock" | "cache";
+
+export interface AnalysisMetadata {
+  provider: string;
+  model: string;
+  promptVersion: string;
+  durationMs: number;
+  tokenUsage: {
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+  } | null;
+  cached: boolean;
+}
+
+export type QuestionReviewStatus = "open" | "sent" | "resolved" | "dismissed";
+```
+
+`AnalysisResult` gains optional `projectId?: string`, `source?: AnalysisSource`, and `metadata?: AnalysisMetadata` so all Phase 1 fixtures remain valid.
+`Finding` gains optional `evidence?: FindingEvidence`.
+`ClarificationQuestion` gains optional `reviewStatus?: QuestionReviewStatus`.

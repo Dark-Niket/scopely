@@ -101,3 +101,14 @@ React Hook Form (simple controlled forms do not justify it), shadcn/ui (would in
 - Node 22 LTS installed under `~/.local/opt/node` and exposed via `~/.local/bin`.
 - Package manager: npm.
 - No paid services are required to run the prototype.
+
+
+## Phase 2 Additions
+
+| Concern | Selection | Version / Notes |
+| --- | --- | --- |
+| Backend API | Next.js 15 Route Handlers | `/api/v1/*` modular monolith |
+| AI SDK | `@anthropic-ai/sdk` | Behind `AIProvider` abstraction; default `claude-3-5-haiku-latest` |
+| Database | PostgreSQL | Compatible with local Postgres, Supabase, Neon |
+| ORM & Migrations | Drizzle ORM + `pg` + `drizzle-kit` | Explicit SQL migrations in `drizzle/` |
+| Server Isolation | `server-only` | Prevents accidental client bundling of secrets |

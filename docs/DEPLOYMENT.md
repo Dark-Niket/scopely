@@ -60,3 +60,20 @@ Redeploy the previous successful build. Phase 1 has no migrations or persistent 
 ## 7. Phase 2 additions
 
 CI/CD with preview environments, database migrations, secret management, observability, rate limiting at the edge, backup/restore, incident runbook, and a formal release process.
+
+
+## 8. Phase 2 Environment Variables & Migrations
+
+Required server-only environment variables (see `.env.example`):
+- `ANTHROPIC_API_KEY`: Anthropic API key for `AnthropicProvider`.
+- `ANTHROPIC_MODEL`: Optional model override (default `claude-3-5-haiku-latest`).
+- `DATABASE_URL`: PostgreSQL connection string (local Postgres, Supabase, or Neon).
+- `SESSION_SECRET`: Optional HMAC secret for signing `scopely_session` cookies.
+- `AI_PROVIDER`: `anthropic` (default) or `mock`.
+- `NEXT_PUBLIC_ANALYSIS_MODE`: `api` (default) or `mock` (for offline/test mode).
+
+### Database Migration Commands
+```bash
+npx drizzle-kit generate
+npx drizzle-kit migrate
+```

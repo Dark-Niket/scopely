@@ -117,3 +117,11 @@ npm run build
 - Playwright main journey passes.
 - Typecheck, lint, and build pass.
 - Any skipped or failing test is documented in `KNOWN_ISSUES.md` with a reason.
+
+
+## 10. Phase 2 Testing Additions
+
+- **Unit Tests:** Input/output Zod schemas, `output-validator.ts` (verbatim quote enforcement, fabricated quote rejection, `missing` quote null check), prompt construction, rate limiter, error envelope mapping, `ApiAnalysisService`.
+- **Integration Tests:** `/api/v1/health`, `/api/v1/analyses`, `/api/v1/projects/*` route handlers with mocked `AIProvider` and repository/DB layer.
+- **AI Evaluation Suite (`tests/eval/dataset.json`):** 9 canonical scenarios including ambiguous, contradictory, short, long, no-deadline, and prompt-injection requests.
+- **E2E Tests:** Full workflow in mock mode (deterministic CI) plus optional live AI verification when credentials and DB are active.
