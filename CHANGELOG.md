@@ -2,6 +2,24 @@
 
 All notable changes to Scopely are recorded here. The project follows a lightweight version of Keep a Changelog and uses semantic versioning for the prototype.
 
+## [0.3.0] — 2026-12-07
+
+Phase 4: Product Experience, UX Refinement & Usability.
+
+### Changed
+
+- Replaced misleading local-only workspace messaging with mode-aware copy for mock simulation vs Scopely API analysis/sync.
+- Improved dashboard first-run experience with product explanation, input guidance, outcome preview, and selectable sample requests.
+- Improved analysis results readability with a "How to read this analysis" legend, section descriptions, explicit evidence labels, and clearer missing-information guidance.
+- Improved project brief editor confidence with AI-drafted/editable messaging, last local save time, and honest local/synced/failure save feedback.
+- Improved clarification questions workflow with explicit review-status controls and clearer copy/status guidance.
+- Improved recent-activity and loading copy to set expectations and avoid false persistence claims.
+- Updated Playwright config to use portable Chromium projects for local/CI execution.
+
+### Documentation
+
+- Added `docs/PHASE_4_UX_AUDIT.md`, `docs/PHASE_4_DESIGN_DECISIONS.md`, `docs/PHASE_4_IMPLEMENTATION.md`, `docs/PHASE_4_TEST_RESULTS.md`, and `docs/PHASE_4_TASK_TRACKER.md`.
+
 ## [0.2.0] — 2026-12-07
 
 Phase 2: Backend API, AI Integration, and Persistent Data.
