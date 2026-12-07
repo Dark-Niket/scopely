@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, MessageSquare } from "lucide-react";
+import { CheckCircle2, Copy, MessageSquare } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { EmptyState, WorkspaceSkeleton } from "@/components/empty-state";
 import { Badge, toneForLabel, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { syncQuestionReview } from "@/services/analysis";
 import { copyToClipboard } from "@/lib/utils";
 import type {
   ClarificationQuestion,
   QuestionPriority,
+  QuestionReviewStatus,
 } from "@/types/analysis";
 import { useCurrentAnalysisView, useHydrated } from "@/store/hooks";
 
@@ -47,11 +49,28 @@ function groupQuestions(
   };
 }
 
+const NEXT_REVIEW_STATUS: Record<QuestionReviewStatus, QuestionReviewStatus> = {
+  open: "sent",
+  sent: "resolved",
+  resolved: "open",
+  dismissed: "open",
+};
+
+const REVIEW_STATUS_LABEL: Record<QuestionReviewStatus, string> = {
+  open: "Open",
+  sent: "Sent",
+  resolved: "Resolved",
+  dismissed: "Dismissed",
+};
+
 export function QuestionsScreen() {
   const hydrated = useHydrated();
   const view = useCurrentAnalysisView();
   const { showToast } = useToast();
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [reviewOverrides, setReviewOverrides] = useState<
+    Record<string, QuestionReviewStatus>
+  >({});
 
   if (!hydrated) {
     return (
@@ -88,6 +107,18 @@ export function QuestionsScreen() {
       window.setTimeout(() => setCopiedId(null), 1600);
     } else {
       showToast("Copy failed — select the question manually", "error");
+    }
+  }
+
+  function cycleReviewStatus(question: ClarificationQuestion) {
+    const current: QuestionReviewStatus =
+      reviewOverrides[question.id] ?? question.reviewStatus ?? "open";
+    const next = NEXT_REVIEW_STATUS[current];
+    setReviewOverrides((prev) => ({ ...prev, [question.id]: next }));
+    if (analysis.projectId) {
+      void syncQuestionReview(analysis.projectId, question.id, next).catch(() =>
+        showToast("Updated locally, but server sync failed", "error"),
+      );
     }
   }
 
@@ -171,40 +202,62 @@ export function QuestionsScreen() {
                 </div>
 
                 <div className="flex flex-col gap-gutter-md">
-                  {items.map((question) => (
-                    <article
-                      key={question.id}
-                      className="flex flex-col gap-3 rounded-md border border-border bg-surface p-gutter-lg shadow-sm"
-                    >
-                      <div className="flex items-start justify-between gap-gutter-md">
-                        <p className="font-title text-title-md text-navy text-pretty">
-                          {question.question}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => copySingle(question)}
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 font-label text-label-md text-navy transition-colors hover:bg-surface-subtle"
-                        >
-                          <Copy className="h-4 w-4" aria-hidden="true" />
-                          <span>{copiedId === question.id ? "Copied" : "Copy"}</span>
-                          <span className="sr-only">
-                            question about {question.label}
+                  {items.map((question) => {
+                    const reviewStatus: QuestionReviewStatus =
+                      reviewOverrides[question.id] ??
+                      question.reviewStatus ??
+                      "open";
+                    return (
+                      <article
+                        key={question.id}
+                        className="flex flex-col gap-3 rounded-md border border-border bg-surface p-gutter-lg shadow-sm"
+                      >
+                        <div className="flex items-start justify-between gap-gutter-md">
+                          <p className="font-title text-title-md text-navy text-pretty">
+                            {question.question}
+                          </p>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => cycleReviewStatus(question)}
+                              className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-1.5 font-label text-label-md text-secondary-text transition-colors hover:bg-surface-subtle hover:text-navy"
+                              aria-label={`Mark question status (currently ${REVIEW_STATUS_LABEL[reviewStatus]})`}
+                            >
+                              <CheckCircle2
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              />
+                              <span>{REVIEW_STATUS_LABEL[reviewStatus]}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => copySingle(question)}
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 font-label text-label-md text-navy transition-colors hover:bg-surface-subtle"
+                            >
+                              <Copy className="h-4 w-4" aria-hidden="true" />
+                              <span>
+                                {copiedId === question.id ? "Copied" : "Copy"}
+                              </span>
+                              <span className="sr-only">
+                                question about {question.label}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                        <div className="flex flex-col justify-between gap-2 border-t border-border pt-2 sm:flex-row sm:items-center">
+                          <span className="font-body text-body-sm text-secondary-text">
+                            Reason: {question.reason}
                           </span>
-                        </button>
-                      </div>
-                      <div className="flex flex-col justify-between gap-2 border-t border-border pt-2 sm:flex-row sm:items-center">
-                        <span className="font-body text-body-sm text-secondary-text">
-                          Reason: {question.reason}
-                        </span>
-                        <Badge
-                          tone={toneForLabel(question.label)}
-                          className="w-fit shrink-0"
-                        >
-                          {question.label}
-                        </Badge>
-                      </div>
-                    </article>
-                  ))}
+                          <Badge
+                            tone={toneForLabel(question.label)}
+                            className="w-fit shrink-0"
+                          >
+                            {question.label}
+                          </Badge>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               </section>
             );
