@@ -181,4 +181,37 @@ describe("validateAndBuildAnalysisResult", () => {
       }),
     ).toThrow(/structured schema/i);
   });
+
+  it("rejects single-character quotes and throws if all non-missing findings fail quote verification", () => {
+    const payload = makePayload({
+      findings: [
+        {
+          id: "f_bad",
+          status: "confirmed",
+          statement: "Bad 1-char quote",
+          detail: "",
+          quote: ".",
+          category: "feature",
+        },
+        {
+          id: "f_budget",
+          status: "missing",
+          statement: "Budget",
+          detail: "Not mentioned.",
+          quote: null,
+          category: "constraint",
+        },
+      ],
+    });
+
+    expect(() =>
+      validateAndBuildAnalysisResult({
+        id: "an_5",
+        request: SAMPLE_REQUEST,
+        createdAt: "2026-12-07T00:00:00.000Z",
+        rawPayload: payload,
+        metadata: BASE_METADATA,
+      }),
+    ).toThrow(/quotation verification/i);
+  });
 });

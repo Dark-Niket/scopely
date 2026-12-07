@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jsonError, toErrorResponse } from "@/server/http/errors";
+import { jsonError, requireUuid, toErrorResponse } from "@/server/http/errors";
 import { isDatabaseConfigured } from "@/server/db";
 import { getProjectWithLatestAnalysis } from "@/server/db/repositories/project-repo";
 import {
@@ -25,6 +25,7 @@ export async function GET(
   }
 
   try {
+    requireUuid(id, "project ID");
     const data = await getProjectWithLatestAnalysis({
       sessionId: session.sessionId,
       projectId: id,

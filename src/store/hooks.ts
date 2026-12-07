@@ -14,6 +14,7 @@ import type {
   BriefField,
   ChecklistProgress,
   Finding,
+  QuestionReviewStatus,
   SavedBrief,
   AnalysisCounts,
 } from "@/types/analysis";
@@ -49,21 +50,37 @@ export function usePendingRequest(): string {
   return useWorkspaceStore((state) => state.pendingRequest);
 }
 
+const EMPTY_FINDING_EDITS: Record<string, string> = {};
+const EMPTY_CHECKED: string[] = [];
+const EMPTY_QUESTION_REVIEWS: Record<string, QuestionReviewStatus> = {};
+
 export function useFindingEdits(analysisId: string | null): Record<string, string> {
   return useWorkspaceStore((state) =>
-    analysisId ? (state.findingEdits[analysisId] ?? {}) : {},
+    analysisId
+      ? (state.findingEdits?.[analysisId] ?? EMPTY_FINDING_EDITS)
+      : EMPTY_FINDING_EDITS,
   );
 }
 
 export function useBriefEdits(analysisId: string | null): SavedBrief | undefined {
   return useWorkspaceStore((state) =>
-    analysisId ? state.briefEdits[analysisId] : undefined,
+    analysisId ? state.briefEdits?.[analysisId] : undefined,
   );
 }
 
 export function useCheckedDeliverables(analysisId: string | null): string[] {
   return useWorkspaceStore((state) =>
-    analysisId ? (state.checked[analysisId] ?? []) : [],
+    analysisId ? (state.checked?.[analysisId] ?? EMPTY_CHECKED) : EMPTY_CHECKED,
+  );
+}
+
+export function useQuestionReviews(
+  analysisId: string | null,
+): Record<string, QuestionReviewStatus> {
+  return useWorkspaceStore((state) =>
+    analysisId
+      ? (state.questionReviews?.[analysisId] ?? EMPTY_QUESTION_REVIEWS)
+      : EMPTY_QUESTION_REVIEWS,
   );
 }
 

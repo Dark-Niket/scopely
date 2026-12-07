@@ -1,8 +1,8 @@
 {
   "name": "scopely",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "AI-assisted project scope clarification platform. Phase 1 frontend prototype.",
+  "description": "AI-assisted project scope clarification platform with evidence-backed brief generation.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

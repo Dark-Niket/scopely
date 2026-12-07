@@ -21,7 +21,7 @@ import {
 } from "@/types/analysis";
 import { useCurrentAnalysisView, useHydrated } from "@/store/hooks";
 import { useWorkspaceStore } from "@/store/workspace";
-import { syncBriefEdit } from "@/services/analysis";
+import { isMockModeEnabled, syncBriefEdit } from "@/services/analysis";
 import Link from "next/link";
 
 type SaveState = "draft" | "unsaved" | "saved";
@@ -242,8 +242,9 @@ export function BriefEditorScreen() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-gutter-md py-3">
           <p className="font-body text-body-sm text-secondary-text">
-            Saved briefs live in this browser only. Copy the brief to keep a
-            portable version.
+            {isMockModeEnabled()
+              ? "Saved briefs live in this browser only. Copy the brief to keep a portable version."
+              : "Brief edits sync to your workspace session. Copy the brief for a portable version."}
           </p>
           <Link
             href="/deliverables"

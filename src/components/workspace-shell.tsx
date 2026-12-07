@@ -19,6 +19,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { cn } from "@/lib/utils";
 import { useCurrentAnalysis } from "@/store/hooks";
 import { countsForAnalysis } from "@/lib/selectors";
+import { isMockModeEnabled } from "@/services/analysis";
 
 interface NavItem {
   href: string;
@@ -195,10 +196,14 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex flex-col gap-2 border-t border-border pt-gutter-md">
         <div className="flex items-center gap-2 px-2 text-secondary-text">
           <Lock className="h-4 w-4" aria-hidden="true" />
-          <span className="font-body text-body-sm">Local session only</span>
+          <span className="font-body text-body-sm">
+            {isMockModeEnabled() ? "Local session only" : "Workspace session"}
+          </span>
         </div>
         <p className="px-2 font-body text-body-sm text-secondary-text">
-          Saved in this browser. No account, no server.
+          {isMockModeEnabled()
+            ? "Saved in this browser. No account, no server."
+            : "Synced with your browser session. No account required."}
         </p>
       </div>
     </div>

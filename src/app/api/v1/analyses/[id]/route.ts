@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jsonError, toErrorResponse } from "@/server/http/errors";
+import { jsonError, requireUuid, toErrorResponse } from "@/server/http/errors";
 import { isDatabaseConfigured } from "@/server/db";
 import { getAnalysisById } from "@/server/db/repositories/analysis-repo";
 import {
@@ -25,6 +25,7 @@ export async function GET(
   }
 
   try {
+    requireUuid(id, "analysis ID");
     const analysis = await getAnalysisById({
       sessionId: session.sessionId,
       analysisId: id,

@@ -14,7 +14,12 @@ import type {
   QuestionPriority,
   QuestionReviewStatus,
 } from "@/types/analysis";
-import { useCurrentAnalysisView, useHydrated } from "@/store/hooks";
+import {
+  useCurrentAnalysisView,
+  useHydrated,
+  useQuestionReviews,
+} from "@/store/hooks";
+import { useWorkspaceStore } from "@/store/workspace";
 
 const priorityMeta: Record<
   QuestionPriority,
@@ -68,9 +73,10 @@ export function QuestionsScreen() {
   const view = useCurrentAnalysisView();
   const { showToast } = useToast();
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [reviewOverrides, setReviewOverrides] = useState<
-    Record<string, QuestionReviewStatus>
-  >({});
+  const reviewOverrides = useQuestionReviews(view?.analysis.id ?? null);
+  const updateQuestionReview = useWorkspaceStore(
+    (state) => state.updateQuestionReview,
+  );
 
   if (!hydrated) {
     return (
@@ -114,7 +120,7 @@ export function QuestionsScreen() {
     const current: QuestionReviewStatus =
       reviewOverrides[question.id] ?? question.reviewStatus ?? "open";
     const next = NEXT_REVIEW_STATUS[current];
-    setReviewOverrides((prev) => ({ ...prev, [question.id]: next }));
+    updateQuestionReview(analysis.id, question.id, next);
     if (analysis.projectId) {
       void syncQuestionReview(analysis.projectId, question.id, next).catch(() =>
         showToast("Updated locally, but server sync failed", "error"),

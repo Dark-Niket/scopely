@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { jsonError, toErrorResponse } from "@/server/http/errors";
+import { jsonError, requireUuid, toErrorResponse } from "@/server/http/errors";
 import { isDatabaseConfigured } from "@/server/db";
 import { updateQuestionReview } from "@/server/db/repositories/project-repo";
 import {
@@ -47,6 +47,7 @@ export async function PATCH(
   }
 
   try {
+    requireUuid(id, "project ID");
     const updated = await updateQuestionReview({
       sessionId: session.sessionId,
       projectId: id,

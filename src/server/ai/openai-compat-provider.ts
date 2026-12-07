@@ -6,7 +6,7 @@ import { SCOPE_ANALYSIS_TOOL } from "./prompts/scope-analysis-v1";
 import type { AIAnalysisRawResponse, AIProvider } from "./provider";
 
 const DEFAULT_TIMEOUT_MS = 12_000;
-const MAX_RETRIES = 0;
+const MAX_RETRIES = 1;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

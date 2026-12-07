@@ -1,4 +1,15 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
+
+const uuidSchema = z.string().uuid();
+
+export function requireUuid(value: string, label = "ID"): string {
+  const parsed = uuidSchema.safeParse(value);
+  if (!parsed.success) {
+    throw new ApiError("VALIDATION_ERROR", 400, `Invalid ${label} format.`);
+  }
+  return parsed.data;
+}
 
 export type ApiErrorCode =
   | "VALIDATION_ERROR"

@@ -148,7 +148,7 @@ export function validateAndBuildAnalysisResult(params: {
 
     // Confirmed or unclear findings MUST carry a verbatim substring of params.request
     const quote = item.quote?.trim() ?? "";
-    if (!quote || !params.request.includes(quote)) {
+    if (quote.length < 2 || !params.request.includes(quote)) {
       rejectedFindingCount += 1;
       continue;
     }
@@ -165,7 +165,15 @@ export function validateAndBuildAnalysisResult(params: {
     });
   }
 
-  if (verifiedFindings.length === 0) {
+  const hadNonMissingInput = data.findings.some((f) => f.status !== "missing");
+  const hasVerifiedNonMissing = verifiedFindings.some(
+    (f) => f.status !== "missing",
+  );
+
+  if (
+    verifiedFindings.length === 0 ||
+    (hadNonMissingInput && !hasVerifiedNonMissing)
+  ) {
     throw new ApiError(
       "AI_PROVIDER_ERROR",
       502,

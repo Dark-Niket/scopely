@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, jsonError, toErrorResponse } from "./errors";
+import { ApiError, jsonError, requireUuid, toErrorResponse } from "./errors";
 
 describe("HTTP error helpers", () => {
   it("formats jsonError with code, message, and status", async () => {
@@ -29,5 +29,11 @@ describe("HTTP error helpers", () => {
     const body = await res.json();
     expect(body.error.code).toBe("INTERNAL_ERROR");
     expect(body.error.message).not.toContain("secret");
+  });
+
+  it("validates UUID path parameters via requireUuid", () => {
+    const valid = "11111111-1111-4111-8111-111111111111";
+    expect(requireUuid(valid, "project ID")).toBe(valid);
+    expect(() => requireUuid("not-a-uuid", "project ID")).toThrow(ApiError);
   });
 });

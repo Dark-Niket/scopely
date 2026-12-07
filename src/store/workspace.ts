@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type {
   AnalysisResult,
+  QuestionReviewStatus,
   SavedBrief,
 } from "@/types/analysis";
 
@@ -17,6 +18,7 @@ interface WorkspaceState {
   findingEdits: Record<string, Record<string, string>>;
   briefEdits: Record<string, SavedBrief>;
   checked: Record<string, string[]>;
+  questionReviews: Record<string, Record<string, QuestionReviewStatus>>;
   hydrated: boolean;
 
   addAnalysis: (result: AnalysisResult) => void;
@@ -26,6 +28,11 @@ interface WorkspaceState {
   resetFinding: (analysisId: string, findingId: string) => void;
   saveBrief: (analysisId: string, saved: SavedBrief) => void;
   toggleDeliverable: (analysisId: string, deliverableId: string) => void;
+  updateQuestionReview: (
+    analysisId: string,
+    questionId: string,
+    reviewStatus: QuestionReviewStatus,
+  ) => void;
   clearWorkspace: () => void;
   setHydrated: () => void;
 }
@@ -37,6 +44,7 @@ const initialData = {
   findingEdits: {} as Record<string, Record<string, string>>,
   briefEdits: {} as Record<string, SavedBrief>,
   checked: {} as Record<string, string[]>,
+  questionReviews: {} as Record<string, Record<string, QuestionReviewStatus>>,
 };
 
 export const useWorkspaceStore = create<WorkspaceState>()(
@@ -62,7 +70,11 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             },
             findingEdits: {
               ...state.findingEdits,
-              [result.id]: state.findingEdits[result.id] ?? {},
+              [result.id]: state.findingEdits?.[result.id] ?? {},
+            },
+            questionReviews: {
+              ...state.questionReviews,
+              [result.id]: state.questionReviews?.[result.id] ?? {},
             },
           };
         }),
@@ -117,6 +129,17 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           };
         }),
 
+      updateQuestionReview: (analysisId, questionId, reviewStatus) =>
+        set((state) => ({
+          questionReviews: {
+            ...state.questionReviews,
+            [analysisId]: {
+              ...state.questionReviews[analysisId],
+              [questionId]: reviewStatus,
+            },
+          },
+        })),
+
       clearWorkspace: () =>
         set({
           ...initialData,
@@ -137,6 +160,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         findingEdits: state.findingEdits,
         briefEdits: state.briefEdits,
         checked: state.checked,
+        questionReviews: state.questionReviews,
       }),
       onRehydrateStorage: () => (state, error) => {
         if (error) {

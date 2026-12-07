@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { jsonError, toErrorResponse } from "@/server/http/errors";
+import { jsonError, requireUuid, toErrorResponse } from "@/server/http/errors";
 import { isDatabaseConfigured } from "@/server/db";
 import {
   deleteProjectForSession,
@@ -37,6 +37,7 @@ export async function GET(
   }
 
   try {
+    requireUuid(id, "project ID");
     const data = await getProjectWithLatestAnalysis({
       sessionId: session.sessionId,
       projectId: id,
@@ -84,6 +85,7 @@ export async function PATCH(
   }
 
   try {
+    requireUuid(id, "project ID");
     const updated = await updateProjectOrFinding({
       sessionId: session.sessionId,
       projectId: id,
@@ -116,6 +118,7 @@ export async function DELETE(
   }
 
   try {
+    requireUuid(id, "project ID");
     const deleted = await deleteProjectForSession({
       sessionId: session.sessionId,
       projectId: id,

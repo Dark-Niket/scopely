@@ -15,7 +15,7 @@ describe("GET /api/v1/health", () => {
     delete process.env.DATABASE_URL;
     process.env.AI_PROVIDER = "mock";
 
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/v1/health"));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.data.status).toBe("degraded");
@@ -27,7 +27,7 @@ describe("GET /api/v1/health", () => {
     process.env.DATABASE_URL = "postgresql://localhost:5432/scopely";
     process.env.AI_PROVIDER = "mock";
 
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/v1/health"));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.data.status).toBe("ok");

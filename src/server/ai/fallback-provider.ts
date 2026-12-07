@@ -6,6 +6,7 @@ import { logEvent } from "@/server/security/logger";
 import { GeminiProvider } from "./gemini-provider";
 import { GroqProvider } from "./groq-provider";
 import { OpenRouterProvider } from "./openrouter-provider";
+import { AnthropicProvider } from "./anthropic-provider";
 import type { AIAnalysisRawResponse, AIProvider } from "./provider";
 
 export const DEFAULT_OPENROUTER_FREE_MODELS = [
@@ -59,6 +60,7 @@ export class FallbackAIProvider implements AIProvider {
     systemPrompt: string;
     userPrompt: string;
     signal?: AbortSignal;
+    validate?: (raw: AIAnalysisRawResponse) => void;
   }): Promise<AIAnalysisRawResponse> {
     if (this.candidates.length === 0) {
       throw new ApiError(
@@ -76,7 +78,9 @@ export class FallbackAIProvider implements AIProvider {
       }
 
       try {
-        return await candidate.provider.analyseScope(params);
+        const raw = await candidate.provider.analyseScope(params);
+        params.validate?.(raw);
+        return raw;
       } catch (err) {
         lastError = err;
         const hasNext = i < this.candidates.length - 1;
@@ -143,6 +147,13 @@ export function buildDefaultFailoverChain(): ProviderCandidate[] {
         provider: new GeminiProvider(env.geminiApiKey, model),
       });
     }
+  }
+
+  if (env.anthropicApiKey) {
+    candidates.push({
+      label: `anthropic:${env.anthropicModel}`,
+      provider: new AnthropicProvider(env.anthropicApiKey, env.anthropicModel),
+    });
   }
 
   return candidates;

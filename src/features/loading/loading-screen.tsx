@@ -77,20 +77,28 @@ export function LoadingScreen() {
 
     let active = true;
     const controller = new AbortController();
+    let resolved = false;
     const promise = getAnalysisService().analyse(request, {
       signal: controller.signal,
     });
     // Avoid an unhandled rejection before `finish` awaits the promise.
-    promise.catch(() => undefined);
+    promise
+      .then(() => {
+        resolved = true;
+      })
+      .catch(() => {
+        resolved = true;
+      });
     analysisPromise.current = promise;
 
     const started = Date.now();
     const interval = setInterval(() => {
       if (!active) return;
       const elapsed = Date.now() - started;
-      const next = Math.min(100, Math.round((elapsed / DURATION_MS) * 100));
+      const rawNext = Math.min(100, Math.round((elapsed / DURATION_MS) * 100));
+      const next = resolved ? rawNext : Math.min(92, rawNext);
       setProgress(next);
-      if (next >= 100) {
+      if (next >= 100 || (resolved && elapsed >= DURATION_MS)) {
         clearInterval(interval);
         void finish();
       }

@@ -1,20 +1,52 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { ArrowRight, Clock, History, Plus } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { EmptyState, WorkspaceSkeleton } from "@/components/empty-state";
-import { buttonStyles } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 import { countsForAnalysis } from "@/lib/selectors";
 import { relativeDate, formatDate } from "@/lib/utils";
+import {
+  fetchProjectAnalysis,
+  fetchProjects,
+  isMockModeEnabled,
+  type RemoteProjectSummary,
+} from "@/services/analysis";
 import { useAnalyses, useCurrentAnalysis, useHydrated } from "@/store/hooks";
 import { useWorkspaceStore } from "@/store/workspace";
 
 export function RecentScreen() {
+  const router = useRouter();
   const hydrated = useHydrated();
   const analyses = useAnalyses();
   const current = useCurrentAnalysis();
   const loadAnalysis = useWorkspaceStore((state) => state.loadAnalysis);
+  const addAnalysis = useWorkspaceStore((state) => state.addAnalysis);
+  const { showToast } = useToast();
+
+  const [remoteProjects, setRemoteProjects] = useState<RemoteProjectSummary[]>(
+    [],
+  );
+  const [openingId, setOpeningId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hydrated || isMockModeEnabled()) return;
+    let active = true;
+    void fetchProjects()
+      .then((items) => {
+        if (active) setRemoteProjects(items);
+      })
+      .catch(() => {
+        // Silent fallback to local cache if server DB is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, [hydrated]);
 
   if (!hydrated) {
     return (
@@ -22,6 +54,31 @@ export function RecentScreen() {
         <WorkspaceSkeleton />
       </WorkspaceShell>
     );
+  }
+
+  const localProjectIds = new Set(
+    analyses.map((a) => a.projectId).filter((id): id is string => Boolean(id)),
+  );
+  const serverOnlyProjects = remoteProjects.filter(
+    (p) => !localProjectIds.has(p.id),
+  );
+  const hasAny = analyses.length > 0 || serverOnlyProjects.length > 0;
+
+  async function openRemoteProject(projectId: string) {
+    setOpeningId(projectId);
+    try {
+      const data = await fetchProjectAnalysis(projectId);
+      if (!data.analysis) {
+        showToast("No saved analysis found for this project", "error");
+        return;
+      }
+      addAnalysis(data.analysis);
+      router.push("/analysis/results");
+    } catch {
+      showToast("Could not load project from server", "error");
+    } finally {
+      setOpeningId(null);
+    }
   }
 
   return (
@@ -33,7 +90,9 @@ export function RecentScreen() {
               Recent Activity
             </h1>
             <p className="font-body text-body-sm text-secondary-text">
-              Analyses saved in this browser. Up to eight are kept locally.
+              {isMockModeEnabled()
+                ? "Analyses saved in this browser. Up to eight are kept locally."
+                : "Recent projects saved in your session and local workspace."}
             </p>
           </div>
           <Link href="/dashboard" className={buttonStyles({ size: "md" })}>
@@ -42,11 +101,11 @@ export function RecentScreen() {
           </Link>
         </header>
 
-        {analyses.length === 0 ? (
+        {!hasAny ? (
           <EmptyState
             icon={<History className="h-6 w-6" aria-hidden="true" />}
             title="No recent analyses"
-            description="Once you analyse a request it appears here, with your edits and checklist progress saved in this browser."
+            description="Once you analyse a request it appears here, with your edits and checklist progress saved."
             actionLabel="Analyse your first request"
             actionHref="/dashboard"
           />
@@ -102,14 +161,51 @@ export function RecentScreen() {
                 </li>
               );
             })}
+
+            {serverOnlyProjects.map((project) => (
+              <li key={project.id}>
+                <div className="flex flex-col justify-between gap-gutter-md rounded-md border border-border bg-surface p-gutter-md shadow-sm md:flex-row md:items-center">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-title text-title-md text-navy">
+                        {project.title}
+                      </h2>
+                      <span className="rounded-full border border-border bg-surface-subtle px-2 py-0.5 font-label text-label-md text-secondary-text">
+                        Server
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-gutter-md pt-1 font-body text-body-sm text-secondary-text">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span title={formatDate(project.updatedAt)}>
+                          {relativeDate(project.updatedAt)}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    disabled={openingId === project.id}
+                    onClick={() => void openRemoteProject(project.id)}
+                    className="w-fit shrink-0"
+                  >
+                    {openingId === project.id ? "Loading..." : "Open project"}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              </li>
+            ))}
           </ul>
         )}
 
-        {analyses.length > 0 ? (
+        {hasAny ? (
           <div className="rounded-md border border-border bg-surface px-gutter-md py-3">
             <p className="font-body text-body-sm text-secondary-text">
-              History is device-local. Clearing site data removes every saved
-              analysis.
+              {isMockModeEnabled()
+                ? "History is device-local. Clearing site data removes every saved analysis."
+                : "Up to eight recent analyses are cached locally; server projects remain tied to your session cookie."}
             </p>
           </div>
         ) : null}

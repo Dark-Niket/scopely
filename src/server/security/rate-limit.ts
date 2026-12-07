@@ -9,6 +9,15 @@ export interface RateLimitResult {
 }
 
 const buckets = new Map<string, RateBucket>();
+const MAX_BUCKETS = 5_000;
+
+function pruneExpired(cutoff: number): void {
+  for (const [k, b] of buckets) {
+    if (b.timestamps.every((ts) => ts <= cutoff)) {
+      buckets.delete(k);
+    }
+  }
+}
 
 /**
  * Sliding-window in-memory rate limiter for single-instance / Node runtimes.
@@ -20,6 +29,9 @@ export function checkRateLimit(
   now = Date.now(),
 ): RateLimitResult {
   const cutoff = now - windowMs;
+  if (buckets.size >= MAX_BUCKETS) {
+    pruneExpired(cutoff);
+  }
   const bucket = buckets.get(key) ?? { timestamps: [] };
   bucket.timestamps = bucket.timestamps.filter((ts) => ts > cutoff);
 

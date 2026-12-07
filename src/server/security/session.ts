@@ -1,12 +1,29 @@
 import "server-only";
 
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import type { NextResponse } from "next/server";
 import { getServerEnv } from "@/server/config/env";
+import { logEvent } from "@/server/security/logger";
 
 export const SESSION_COOKIE_NAME = "scopely_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
+const EPHEMERAL_FALLBACK_SECRET = randomBytes(32).toString("hex");
+let warnedMissingSecret = false;
+
+function getEffectiveSessionSecret(): string {
+  const { sessionSecret } = getServerEnv();
+  if (sessionSecret) return sessionSecret;
+  if (!warnedMissingSecret) {
+    warnedMissingSecret = true;
+    logEvent({
+      level: "warn",
+      event: "session_secret_missing",
+      meta: { usingEphemeralSecret: true },
+    });
+  }
+  return EPHEMERAL_FALLBACK_SECRET;
+}
 
 function signSessionId(id: string, secret: string): string {
   const sig = createHmac("sha256", secret).update(id).digest("hex");
@@ -42,15 +59,11 @@ export async function getOrCreateSession(): Promise<SessionContext> {
     headerStore.get("x-forwarded-proto") === "https" ||
     process.env.FORCE_SECURE_COOKIE === "true";
   const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const { sessionSecret } = getServerEnv();
+  const secret = getEffectiveSessionSecret();
 
   if (raw) {
-    if (sessionSecret) {
-      const verified = verifySignedSession(raw, sessionSecret);
-      if (verified) return { sessionId: verified, isNew: false, isSecure };
-    } else if (/^[0-9a-f-]{36}$/i.test(raw)) {
-      return { sessionId: raw, isNew: false, isSecure };
-    }
+    const verified = verifySignedSession(raw, secret);
+    if (verified) return { sessionId: verified, isNew: false, isSecure };
   }
 
   return { sessionId: randomUUID(), isNew: true, isSecure };
@@ -61,10 +74,8 @@ export function attachSessionCookie(
   session: SessionContext,
 ): void {
   if (!session.isNew) return;
-  const { sessionSecret } = getServerEnv();
-  const value = sessionSecret
-    ? signSessionId(session.sessionId, sessionSecret)
-    : session.sessionId;
+  const secret = getEffectiveSessionSecret();
+  const value = signSessionId(session.sessionId, secret);
 
   response.cookies.set(SESSION_COOKIE_NAME, value, {
     httpOnly: true,

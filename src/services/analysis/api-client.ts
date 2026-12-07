@@ -116,3 +116,29 @@ export async function syncQuestionReview(
   );
   await parseApiResponse<{ updated: boolean }>(res);
 }
+
+export interface RemoteProjectSummary {
+  id: string;
+  title: string;
+  status: string;
+  latestAnalysisId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function fetchProjects(): Promise<RemoteProjectSummary[]> {
+  const res = await fetch("/api/v1/projects", { cache: "no-store" });
+  return parseApiResponse<RemoteProjectSummary[]>(res);
+}
+
+export async function fetchProjectAnalysis(
+  projectId: string,
+): Promise<{ project: RemoteProjectSummary; analysis: AnalysisResult | null }> {
+  const res = await fetch(`/api/v1/projects/${projectId}`, {
+    cache: "no-store",
+  });
+  return parseApiResponse<{
+    project: RemoteProjectSummary;
+    analysis: AnalysisResult | null;
+  }>(res);
+}

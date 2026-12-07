@@ -12,6 +12,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { WorkspaceSkeleton } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { SAMPLE_REQUESTS } from "@/mocks/samples";
+import { isMockModeEnabled } from "@/services/analysis";
 import { MAX_REQUEST_LENGTH, validateRequest } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 import {
@@ -155,7 +156,9 @@ export function DashboardScreen() {
                 <span className="inline-flex items-center gap-1.5 text-secondary-text">
                   <ShieldCheck className="h-[15px] w-[15px]" aria-hidden="true" />
                   <span className="font-body text-body-sm">
-                    Stored in this browser only.
+                    {isMockModeEnabled()
+                      ? "Stored in this browser only."
+                      : "Analysed via Scopely API and saved to your session."}
                   </span>
                 </span>
               </div>

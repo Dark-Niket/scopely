@@ -7,10 +7,13 @@ export {
 export {
   ApiAnalysisService,
   ApiClientError,
+  fetchProjectAnalysis,
+  fetchProjects,
   syncBriefEdit,
   syncDeliverableStatus,
   syncFindingEdit,
   syncQuestionReview,
+  type RemoteProjectSummary,
 } from "./api-client";
 export { createGenericAnalysis } from "./mock/generic-analyser";
 export {

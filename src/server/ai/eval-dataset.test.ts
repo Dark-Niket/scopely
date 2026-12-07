@@ -7,8 +7,8 @@ import { runScopeAnalysisPipeline } from "./pipeline";
 import { verifyAnalysis } from "@/services/analysis/verify";
 
 describe("AI Evaluation Dataset (structural & invariant checks)", () => {
-  it("contains all 9 canonical evaluation scenarios", () => {
-    expect(dataset).toHaveLength(9);
+  it("contains all 12 canonical evaluation scenarios", () => {
+    expect(dataset).toHaveLength(12);
   });
 
   it.each(dataset)(

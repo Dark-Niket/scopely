@@ -40,7 +40,7 @@ const steps = [
     step: "Step 1",
     title: "Paste the raw request",
     description:
-      "Drop in an email, Slack message, or discovery call note. Nothing is sent to a server.",
+      "Drop in an email, Slack message, or discovery call note to extract confirmed facts and scope gaps.",
   },
   {
     step: "Step 2",

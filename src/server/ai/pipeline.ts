@@ -101,32 +101,56 @@ export async function runScopeAnalysisPipeline(
     };
   }
 
-  // Steps 3–6 — Structured LLM extraction, ambiguity & missing detection
+  // Steps 3–8 — Structured LLM extraction + schema & quotation verification (with failover)
   const userPrompt = buildUserPrompt(request);
+  let validated: ReturnType<typeof validateAndBuildAnalysisResult> | null = null;
+
   const raw = await provider.analyseScope({
     request,
     systemPrompt: SYSTEM_PROMPT,
     userPrompt,
     signal: options.signal,
-  });
-
-  // Steps 7–8 — Strict schema + quotation verification
-  const { result, rejectedFindingCount } = validateAndBuildAnalysisResult({
-    id,
-    projectId: options.projectId,
-    request,
-    createdAt,
-    rawPayload: raw.payload,
-    overrideTitle: options.projectTitle,
-    metadata: {
-      provider: raw.provider,
-      model: raw.model,
-      promptVersion: PROMPT_VERSION,
-      durationMs: raw.durationMs,
-      tokenUsage: raw.tokenUsage,
-      cached: false,
+    validate: (candidateRaw) => {
+      validated = validateAndBuildAnalysisResult({
+        id,
+        projectId: options.projectId,
+        request,
+        createdAt,
+        rawPayload: candidateRaw.payload,
+        overrideTitle: options.projectTitle,
+        metadata: {
+          provider: candidateRaw.provider,
+          model: candidateRaw.model,
+          promptVersion: PROMPT_VERSION,
+          durationMs: candidateRaw.durationMs,
+          tokenUsage: candidateRaw.tokenUsage,
+          cached: false,
+        },
+      });
     },
   });
 
-  return { analysis: result, rejectedFindingCount };
+  if (!validated) {
+    validated = validateAndBuildAnalysisResult({
+      id,
+      projectId: options.projectId,
+      request,
+      createdAt,
+      rawPayload: raw.payload,
+      overrideTitle: options.projectTitle,
+      metadata: {
+        provider: raw.provider,
+        model: raw.model,
+        promptVersion: PROMPT_VERSION,
+        durationMs: raw.durationMs,
+        tokenUsage: raw.tokenUsage,
+        cached: false,
+      },
+    });
+  }
+
+  return {
+    analysis: validated.result,
+    rejectedFindingCount: validated.rejectedFindingCount,
+  };
 }

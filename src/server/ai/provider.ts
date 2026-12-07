@@ -19,5 +19,6 @@ export interface AIProvider {
     systemPrompt: string;
     userPrompt: string;
     signal?: AbortSignal;
+    validate?: (raw: AIAnalysisRawResponse) => void;
   }): Promise<AIAnalysisRawResponse>;
 }
