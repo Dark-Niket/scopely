@@ -25,7 +25,7 @@ describe("DashboardScreen", () => {
     const textarea = screen.getByLabelText("Client Project Request");
     expect(textarea).toHaveValue("");
 
-    await user.click(screen.getByRole("button", { name: /Coffee shop website/i }));
+    await user.click(screen.getByRole("button", { name: /Coffee Shop Website Request/i }));
 
     const value = (textarea as HTMLTextAreaElement).value;
     expect(value.length).toBeGreaterThan(20);

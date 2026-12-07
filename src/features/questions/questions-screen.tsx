@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Copy, MessageSquare } from "lucide-react";
+import { Copy, MessageSquare } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { EmptyState, WorkspaceSkeleton } from "@/components/empty-state";
 import { Badge, toneForLabel, type BadgeTone } from "@/components/ui/badge";
@@ -49,19 +49,13 @@ function groupQuestions(
   };
 }
 
-const NEXT_REVIEW_STATUS: Record<QuestionReviewStatus, QuestionReviewStatus> = {
-  open: "sent",
-  sent: "resolved",
-  resolved: "open",
-  dismissed: "open",
-};
+const REVIEW_OPTIONS: { value: QuestionReviewStatus; label: string }[] = [
+  { value: "open", label: "Open" },
+  { value: "sent", label: "Sent to client" },
+  { value: "resolved", label: "Resolved" },
+  { value: "dismissed", label: "Dismissed" },
+];
 
-const REVIEW_STATUS_LABEL: Record<QuestionReviewStatus, string> = {
-  open: "Open",
-  sent: "Sent",
-  resolved: "Resolved",
-  dismissed: "Dismissed",
-};
 
 export function QuestionsScreen() {
   const hydrated = useHydrated();
@@ -106,19 +100,23 @@ export function QuestionsScreen() {
       showToast("Question copied to clipboard");
       window.setTimeout(() => setCopiedId(null), 1600);
     } else {
-      showToast("Copy failed — select the question manually", "error");
+      showToast("Copy failed. Select the question manually.", "error");
     }
   }
 
-  function cycleReviewStatus(question: ClarificationQuestion) {
-    const current: QuestionReviewStatus =
-      reviewOverrides[question.id] ?? question.reviewStatus ?? "open";
-    const next = NEXT_REVIEW_STATUS[current];
+  function updateReviewStatus(
+    question: ClarificationQuestion,
+    next: QuestionReviewStatus,
+  ) {
     setReviewOverrides((prev) => ({ ...prev, [question.id]: next }));
     if (analysis.projectId) {
-      void syncQuestionReview(analysis.projectId, question.id, next).catch(() =>
-        showToast("Updated locally, but server sync failed", "error"),
-      );
+      void syncQuestionReview(analysis.projectId, question.id, next)
+        .then(() => showToast("Question status updated"))
+        .catch(() =>
+          showToast("Question status saved locally. Sync failed.", "error"),
+        );
+    } else {
+      showToast("Question status updated locally");
     }
   }
 
@@ -159,6 +157,9 @@ export function QuestionsScreen() {
               {counts.unclear} unclear statement
               {counts.unclear === 1 ? "" : "s"} and {counts.missing} missing
               field{counts.missing === 1 ? "" : "s"}.
+            </p>
+            <p className="font-body text-body-sm text-secondary-text">
+              Copy questions to send to your client, then update each status as you get answers.
             </p>
           </div>
           <Button
@@ -216,23 +217,31 @@ export function QuestionsScreen() {
                           <p className="font-title text-title-md text-navy text-pretty">
                             {question.question}
                           </p>
-                          <div className="flex shrink-0 items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => cycleReviewStatus(question)}
-                              className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2.5 py-1.5 font-label text-label-md text-secondary-text transition-colors hover:bg-surface-subtle hover:text-navy"
-                              aria-label={`Mark question status (currently ${REVIEW_STATUS_LABEL[reviewStatus]})`}
-                            >
-                              <CheckCircle2
-                                className="h-4 w-4"
-                                aria-hidden="true"
-                              />
-                              <span>{REVIEW_STATUS_LABEL[reviewStatus]}</span>
-                            </button>
+                          <div className="flex shrink-0 flex-wrap items-center gap-2">
+                            <label className="flex flex-col gap-1">
+                              <span className="font-label text-label-md text-secondary-text">Status</span>
+                              <select
+                                value={reviewStatus}
+                                onChange={(event) =>
+                                  updateReviewStatus(
+                                    question,
+                                    event.target.value as QuestionReviewStatus,
+                                  )
+                                }
+                                className="min-h-10 rounded border border-border bg-surface px-2.5 py-1.5 font-label text-label-md text-navy focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
+                                aria-label={`Status for question about ${question.label}`}
+                              >
+                                {REVIEW_OPTIONS.map((option) => (
+                                  <option key={option.value} value={option.value}>
+                                    {option.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
                             <button
                               type="button"
                               onClick={() => copySingle(question)}
-                              className="inline-flex shrink-0 items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 font-label text-label-md text-navy transition-colors hover:bg-surface-subtle"
+                              className="mt-5 inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 font-label text-label-md text-navy transition-colors hover:bg-surface-subtle"
                             >
                               <Copy className="h-4 w-4" aria-hidden="true" />
                               <span>
@@ -266,8 +275,7 @@ export function QuestionsScreen() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-gutter-md py-3">
           <p className="font-body text-body-sm text-secondary-text">
-            Copy questions into an email or message. Nothing is sent
-            automatically.
+            Copy questions into an email or message. Nothing is sent automatically. Status changes help you track follow-up; they do not message the client.
           </p>
           <span className="font-label text-label-md text-secondary-text">
             {analysis.questions.length} question

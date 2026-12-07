@@ -20,7 +20,7 @@ test.describe("main journey", () => {
     await expect(page).toHaveURL(/\/dashboard$/);
 
     const textarea = page.getByLabel("Client Project Request");
-    await page.getByRole("button", { name: /Coffee shop website/i }).click();
+    await page.getByRole("button", { name: /Coffee Shop Website Request/i }).click();
     await expect(textarea).toHaveValue(REQUEST);
     await expect(page.getByText(`${REQUEST.length} / 4,000`)).toBeVisible();
 

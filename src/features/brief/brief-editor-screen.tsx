@@ -65,6 +65,7 @@ export function BriefEditorScreen() {
       >,
   );
   const [saveState, setSaveState] = useState<SaveState>("draft");
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
   const initialisedFor = useRef<string | null>(null);
 
@@ -79,6 +80,7 @@ export function BriefEditorScreen() {
       ) as Record<BriefFieldId, string>,
     );
     setSaveState("draft");
+    setLastSavedAt(null);
   }, [view]);
 
   const draftFields = useMemo(
@@ -123,14 +125,15 @@ export function BriefEditorScreen() {
   function handleSave() {
     saveBrief(analysis.id, { title, fields: values });
     setSaveState("saved");
+    setLastSavedAt(new Date().toISOString());
     if (analysis.projectId) {
       void syncBriefEdit(analysis.projectId, { title, fields: values })
-        .then(() => showToast("Project brief saved"))
+        .then(() => showToast("Project brief saved and synced"))
         .catch(() =>
-          showToast("Saved locally, but server sync failed", "error"),
+          showToast("Project brief saved locally. Sync failed.", "error"),
         );
     } else {
-      showToast("Project brief changes saved locally");
+      showToast("Project brief saved locally");
     }
   }
 
@@ -138,7 +141,9 @@ export function BriefEditorScreen() {
     const text = buildBriefText(title, draftFields);
     const copied = await copyToClipboard(text);
     showToast(
-      copied ? "Project brief copied to clipboard" : "Copy failed — select the text manually",
+      copied
+        ? "Project brief copied to clipboard"
+        : "Copy failed. Select the brief text manually.",
       copied ? "success" : "error",
     );
   }
@@ -157,9 +162,13 @@ export function BriefEditorScreen() {
               <Badge tone={stateBadge.tone}>{stateBadge.label}</Badge>
             </div>
             <p className="font-body text-body-sm text-secondary-text">
-              All fields are editable. Unconfirmed items remain visibly marked
-              To be confirmed.
+              AI-drafted starting point. Edit any section before sharing. Unconfirmed items remain visibly marked <span className="font-label text-label-md text-navy">To be confirmed</span>.
             </p>
+            {lastSavedAt ? (
+              <p className="font-body text-body-sm text-secondary-text">
+                Last saved locally: {new Date(lastSavedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.
+              </p>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -242,12 +251,13 @@ export function BriefEditorScreen() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-gutter-md py-3">
           <p className="font-body text-body-sm text-secondary-text">
-            Saved briefs live in this browser only. Copy the brief to keep a
-            portable version.
+            {analysis.projectId
+              ? "Saved in this browser. When connected, edits also sync to this workspace. Copy the brief if you need a portable version."
+              : "Saved in this browser only. Copy the brief if you need a portable version."}
           </p>
           <Link
             href="/deliverables"
-            className="inline-flex items-center gap-1 font-label text-label-md text-primary hover:text-on-primary-container"
+            className="inline-flex min-h-10 items-center gap-1 font-label text-label-md text-primary hover:text-on-primary-container"
           >
             Continue to deliverables
             <span aria-hidden="true">→</span>

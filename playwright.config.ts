@@ -17,12 +17,12 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "msedge",
-      use: { ...devices["Desktop Edge"], channel: "msedge" },
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
     },
     {
-      name: "mobile-msedge",
-      use: { ...devices["Pixel 7"], channel: "msedge" },
+      name: "mobile-chromium",
+      use: { ...devices["Pixel 7"] },
       testMatch: /responsive\.spec\.ts/,
     },
   ],

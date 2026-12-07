@@ -33,7 +33,7 @@ This file records honest limitations of the Phase 1 prototype. Nothing here is h
 | Clipboard | Uses `navigator.clipboard.writeText`, which requires a secure context and permission. | On insecure origins or denied permission, a failure toast is shown; no automatic fallback prompt. |
 | Loading | Duration and stages are simulated (about 3.4 seconds). | Timing does not reflect real analysis work. |
 | Reduced motion | CSS animations are reduced; the staged loading labels still change. | Acceptable for a prototype, but not a fully static alternative. |
-| Screen readers | Automated coverage is limited to roles/labels; no full screen-reader audit has been performed. | Some announcement nuances may remain. |
+| Screen readers | Automated coverage is limited to roles/labels; no full manual screen-reader audit has been performed after Phase 4 UX changes. | Some announcement nuances may remain. |
 | Keyboard | Table-stakes focus management is implemented (dialog trap, Escape, drawer, skip link). | A full WCAG 2.2 AA audit is still pending. |
 | Colour contrast | Tokens are taken from the supplied design system. | Not independently contrast-tested against every background combination. |
 

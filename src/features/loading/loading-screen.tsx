@@ -314,11 +314,14 @@ export function LoadingScreen() {
       </main>
 
       <footer className="mx-auto w-full max-w-5xl text-center">
-        <span className="font-body text-body-sm text-secondary-text">
+        <p className="font-body text-body-sm text-secondary-text">
           {isMockModeEnabled()
-            ? "Simulated locally in mock mode. Nothing leaves your device."
-            : "Analysed securely via Scopely API. Requests are never auto-confirmed without quotes."}
-        </span>
+            ? "Mock mode: this is a local simulation. No request data is sent to a server."
+            : "This request is analysed through Scopely. Findings still need your review before they become scope."}
+        </p>
+        <p className="mt-1 font-body text-body-sm text-secondary-text">
+          Scopely checks for confirmed facts, unclear wording, missing details, and quote-backed evidence.
+        </p>
       </footer>
     </div>
   );

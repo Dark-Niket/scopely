@@ -33,7 +33,7 @@ export function RecentScreen() {
               Recent Activity
             </h1>
             <p className="font-body text-body-sm text-secondary-text">
-              Analyses saved in this browser. Up to eight are kept locally.
+              Recent analyses saved on this device. Up to eight are kept here for quick access.
             </p>
           </div>
           <Link href="/dashboard" className={buttonStyles({ size: "md" })}>
@@ -108,8 +108,7 @@ export function RecentScreen() {
         {analyses.length > 0 ? (
           <div className="rounded-md border border-border bg-surface px-gutter-md py-3">
             <p className="font-body text-body-sm text-secondary-text">
-              History is device-local. Clearing site data removes every saved
-              analysis.
+              Recent activity is stored on this device for convenience. Clearing site data removes local history. If server sync is unavailable, this device may be the only copy.
             </p>
           </div>
         ) : null}
