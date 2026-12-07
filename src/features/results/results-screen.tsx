@@ -25,25 +25,28 @@ type Filter = "all" | FindingStatus;
 
 const sectionMeta: Record<
   FindingStatus,
-  { letter: string; title: string; dot: string; columns: string }
+  { letter: string; title: string; dot: string; columns: string; description: string }
 > = {
   confirmed: {
     letter: "A",
     title: "Confirmed Requirements",
     dot: "bg-success",
     columns: "md:grid-cols-2",
+    description: "Explicitly stated in the request. Each item includes supporting evidence.",
   },
   unclear: {
     letter: "B",
     title: "Unclear Requirements",
     dot: "bg-warning",
     columns: "md:grid-cols-3",
+    description: "Mentioned, but too vague to estimate or build safely without a definition.",
   },
   missing: {
     letter: "C",
     title: "Missing Information",
     dot: "bg-error",
     columns: "md:grid-cols-2",
+    description: "Not found in the request. These items must be confirmed before they become scope.",
   },
 };
 
@@ -112,7 +115,7 @@ export function ResultsScreen() {
   return (
     <WorkspaceShell>
       <div className="mx-auto flex max-w-5xl flex-col gap-gutter-lg px-gutter-md py-gutter-lg lg:px-gutter-xl lg:py-gutter-xl">
-        <header className="flex flex-col justify-between gap-gutter-md border-b border-border pb-gutter-md md:flex-row md:items-center">
+        <header className="flex flex-col justify-between gap-gutter-md border-b border-border pb-gutter-md md:flex-row md:items-start">
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-gutter-sm">
               <h1 className="font-headline text-headline-lg text-navy">
@@ -136,8 +139,7 @@ export function ResultsScreen() {
               </Badge>
             </div>
             <p className="font-body text-body-sm text-secondary-text">
-              Review extracted findings before approving them into the final
-              project brief.
+              Review extracted findings before treating them as scope. Confirmed and unclear items are evidence-backed; missing items still need client confirmation.
             </p>
           </div>
 
@@ -150,7 +152,7 @@ export function ResultsScreen() {
               className={buttonStyles({ variant: "secondary", size: "md" })}
             >
               <Quote className="h-[18px] w-[18px]" aria-hidden="true" />
-              Original Request
+              {showRequest ? "Hide Original Request" : "Original Request"}
             </button>
             <Link href="/dashboard" className={buttonStyles({ size: "md" })}>
               <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -158,6 +160,36 @@ export function ResultsScreen() {
             </Link>
           </div>
         </header>
+
+        <section className="rounded-md border border-border bg-surface p-gutter-md shadow-sm" aria-label="How to read this analysis">
+          <h2 className="font-title text-title-md text-navy">How to read this analysis</h2>
+          <p className="mt-1 font-body text-body-sm text-secondary-text">
+            Scopely does not guess. It separates what the client said from what still needs a decision.
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-gutter-sm md:grid-cols-3">
+            <div className="rounded border border-border bg-background p-3">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-success" aria-hidden="true" />
+                <span className="font-label text-label-lg text-navy">Confirmed</span>
+              </div>
+              <p className="mt-1 font-body text-body-sm text-secondary-text">Stated in the request and shown with a supporting quote.</p>
+            </div>
+            <div className="rounded border border-border bg-background p-3">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-warning" aria-hidden="true" />
+                <span className="font-label text-label-lg text-navy">Unclear</span>
+              </div>
+              <p className="mt-1 font-body text-body-sm text-secondary-text">Mentioned, but the meaning is ambiguous. Define it before committing.</p>
+            </div>
+            <div className="rounded border border-border bg-background p-3">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-error" aria-hidden="true" />
+                <span className="font-label text-label-lg text-navy">Missing</span>
+              </div>
+              <p className="mt-1 font-body text-body-sm text-secondary-text">Not stated. Marked <span className="font-label text-label-md text-navy">To be confirmed</span> and never treated as agreed.</p>
+            </div>
+          </div>
+        </section>
 
         {showRequest ? (
           <section
@@ -251,7 +283,7 @@ export function ResultsScreen() {
                   aria-selected={active}
                   onClick={() => setFilter(item.id)}
                   className={cn(
-                    "rounded-full px-3 py-1.5 font-label text-label-md transition-colors duration-state-change",
+                    "min-h-10 rounded-full px-3 py-1.5 font-label text-label-md transition-colors duration-state-change",
                     active
                       ? "bg-navy text-on-secondary"
                       : "border border-border bg-surface text-secondary-text hover:text-navy",
@@ -263,13 +295,18 @@ export function ResultsScreen() {
             })}
           </div>
 
-          <Link
-            href="/brief"
-            className="inline-flex items-center gap-1 font-label text-label-lg text-primary hover:text-on-primary-container"
-          >
-            <span>Open Project Brief Editor</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-gutter-md gap-y-2">
+            <p className="font-body text-body-sm text-secondary-text">
+              Next step: review gaps, then answer clarification questions.
+            </p>
+            <Link
+              href="/brief"
+              className="inline-flex min-h-10 items-center gap-1 font-label text-label-lg text-primary hover:text-on-primary-container"
+            >
+              <span>Open Project Brief Editor</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {visibleStatuses.map((status) => {
@@ -281,20 +318,25 @@ export function ResultsScreen() {
               aria-labelledby={`section-${status}-title`}
               className="flex flex-col gap-gutter-md"
             >
-              <div className="flex items-center gap-2">
-                <span
-                  className={cn("h-2.5 w-2.5 rounded-full", meta.dot)}
-                  aria-hidden="true"
-                />
-                <h2
-                  id={`section-${status}-title`}
-                  className="font-headline text-headline-sm text-navy"
-                >
-                  {meta.letter}. {meta.title}
-                </h2>
-                <span className="font-label text-label-md tabular-nums text-secondary-text">
-                  ({items.length})
-                </span>
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={cn("h-2.5 w-2.5 rounded-full", meta.dot)}
+                    aria-hidden="true"
+                  />
+                  <h2
+                    id={`section-${status}-title`}
+                    className="font-headline text-headline-sm text-navy"
+                  >
+                    {meta.letter}. {meta.title}
+                  </h2>
+                  <span className="font-label text-label-md tabular-nums text-secondary-text">
+                    ({items.length})
+                  </span>
+                </div>
+                <p className="font-body text-body-sm text-secondary-text md:pl-[18px]">
+                  {meta.description}
+                </p>
               </div>
 
               <div
@@ -335,18 +377,28 @@ export function ResultsScreen() {
                       ) : null}
 
                       {finding.quote ? (
-                        <p className="rounded border border-border bg-background px-2.5 py-2 font-body text-body-sm text-secondary-text">
-                          Quote: &quot;{finding.quote}&quot;
-                        </p>
+                        <div className="rounded border border-border bg-background px-2.5 py-2">
+                          <p className="font-label text-label-md text-secondary-text">
+                            Evidence from request
+                          </p>
+                          <p className="mt-1 font-body text-body-sm text-navy">
+                            &quot;{finding.quote}&quot;
+                          </p>
+                        </div>
                       ) : null}
                     </div>
 
                     {status !== "missing" ? (
-                      <div className="flex justify-end pt-1">
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <p className="font-body text-body-sm text-secondary-text">
+                          {status === "unclear"
+                            ? "Needs a clear client answer."
+                            : "Quote-backed from the original request."}
+                        </p>
                         <button
                           type="button"
                           onClick={() => setEditing(finding)}
-                          className="inline-flex items-center gap-1 font-label text-label-md text-secondary-text hover:text-navy"
+                          className="inline-flex min-h-10 items-center gap-1 rounded px-1 font-label text-label-md text-secondary-text hover:text-navy"
                         >
                           <Edit3 className="h-4 w-4" aria-hidden="true" />
                           <span>Edit</span>
@@ -356,9 +408,12 @@ export function ResultsScreen() {
                         </button>
                       </div>
                     ) : (
-                      <p className="pt-1 font-body text-body-sm text-secondary-text">
-                        No quote — absent from the client request.
-                      </p>
+                      <div className="border-t border-border pt-2">
+                        <p className="font-label text-label-md text-error">No quote found in the request</p>
+                        <p className="mt-0.5 font-body text-body-sm text-secondary-text">
+                          This was not stated by the client. Confirm it before treating it as scope.
+                        </p>
+                      </div>
                     )}
                   </article>
                 ))}
@@ -366,6 +421,23 @@ export function ResultsScreen() {
             </section>
           );
         })}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-gutter-md py-3">
+          <p className="font-body text-body-sm text-secondary-text">
+            {analysis.source === "mock" || analysis.engine === "mock"
+              ? "Mock simulation: useful for checking the workflow. Review before sending to a client."
+              : analysis.source === "cache"
+                ? "Cached result: loaded from a previous matching analysis. Review it against the current context."
+                : "AI-generated draft: evidence-backed, but still needs human review before it becomes scope."}
+          </p>
+          <Link
+            href="/questions"
+            className="inline-flex min-h-10 items-center gap-1 font-label text-label-md text-primary hover:text-on-primary-container"
+          >
+            Review clarification questions
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {editing ? (
@@ -378,12 +450,12 @@ export function ResultsScreen() {
             setEditing(null);
             if (analysis.projectId) {
               void syncFindingEdit(analysis.projectId, findingId, statement)
-                .then(() => showToast("Finding updated"))
+                .then(() => showToast("Finding updated and synced"))
                 .catch(() =>
-                  showToast("Saved locally, but server sync failed", "error"),
+                  showToast("Finding saved locally. Sync failed.", "error"),
                 );
             } else {
-              showToast("Finding updated");
+              showToast("Finding updated locally");
             }
           }}
         />
