@@ -19,9 +19,11 @@ interface WorkspaceState {
   briefEdits: Record<string, SavedBrief>;
   checked: Record<string, string[]>;
   questionReviews: Record<string, Record<string, QuestionReviewStatus>>;
+  questionAnswers: Record<string, Record<string, string>>;
   hydrated: boolean;
 
   addAnalysis: (result: AnalysisResult) => void;
+  removeAnalysis: (analysisId: string) => void;
   startAnalysis: (request: string) => void;
   loadAnalysis: (id: string) => void;
   updateFinding: (analysisId: string, findingId: string, statement: string) => void;
@@ -32,6 +34,11 @@ interface WorkspaceState {
     analysisId: string,
     questionId: string,
     reviewStatus: QuestionReviewStatus,
+  ) => void;
+  updateQuestionAnswer: (
+    analysisId: string,
+    questionId: string,
+    clientAnswer: string,
   ) => void;
   clearWorkspace: () => void;
   setHydrated: () => void;
@@ -45,6 +52,7 @@ const initialData = {
   briefEdits: {} as Record<string, SavedBrief>,
   checked: {} as Record<string, string[]>,
   questionReviews: {} as Record<string, Record<string, QuestionReviewStatus>>,
+  questionAnswers: {} as Record<string, Record<string, string>>,
 };
 
 export const useWorkspaceStore = create<WorkspaceState>()(
@@ -76,6 +84,38 @@ export const useWorkspaceStore = create<WorkspaceState>()(
               ...state.questionReviews,
               [result.id]: state.questionReviews?.[result.id] ?? {},
             },
+            questionAnswers: {
+              ...state.questionAnswers,
+              [result.id]: state.questionAnswers?.[result.id] ?? {},
+            },
+          };
+        }),
+
+      removeAnalysis: (analysisId) =>
+        set((state) => {
+          const analyses = state.analyses.filter((item) => item.id !== analysisId);
+          const nextCurrentId =
+            state.currentId === analysisId
+              ? (analyses[0]?.id ?? null)
+              : state.currentId;
+          const findingEdits = { ...state.findingEdits };
+          const briefEdits = { ...state.briefEdits };
+          const checked = { ...state.checked };
+          const questionReviews = { ...state.questionReviews };
+          const questionAnswers = { ...state.questionAnswers };
+          delete findingEdits[analysisId];
+          delete briefEdits[analysisId];
+          delete checked[analysisId];
+          delete questionReviews[analysisId];
+          delete questionAnswers[analysisId];
+          return {
+            analyses,
+            currentId: nextCurrentId,
+            findingEdits,
+            briefEdits,
+            checked,
+            questionReviews,
+            questionAnswers,
           };
         }),
 
@@ -140,6 +180,17 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           },
         })),
 
+      updateQuestionAnswer: (analysisId, questionId, clientAnswer) =>
+        set((state) => ({
+          questionAnswers: {
+            ...state.questionAnswers,
+            [analysisId]: {
+              ...state.questionAnswers?.[analysisId],
+              [questionId]: clientAnswer,
+            },
+          },
+        })),
+
       clearWorkspace: () =>
         set({
           ...initialData,
@@ -161,6 +212,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         briefEdits: state.briefEdits,
         checked: state.checked,
         questionReviews: state.questionReviews,
+        questionAnswers: state.questionAnswers,
       }),
       onRehydrateStorage: () => (state, error) => {
         if (error) {

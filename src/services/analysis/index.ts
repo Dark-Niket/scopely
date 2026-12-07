@@ -7,6 +7,7 @@ export {
 export {
   ApiAnalysisService,
   ApiClientError,
+  deleteProject,
   fetchProjectAnalysis,
   fetchProjects,
   syncBriefEdit,

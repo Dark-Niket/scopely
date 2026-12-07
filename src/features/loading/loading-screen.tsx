@@ -19,6 +19,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { WorkspaceSkeleton } from "@/components/empty-state";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { getAnalysisService, isMockModeEnabled } from "@/services/analysis";
+import { trackEvent } from "@/lib/telemetry";
 import { useHydrated, usePendingRequest } from "@/store/hooks";
 import { useWorkspaceStore } from "@/store/workspace";
 import type { AnalysisResult } from "@/types/analysis";
@@ -47,9 +48,11 @@ export function LoadingScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [skip, setSkip] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   const analysisPromise = useRef<Promise<AnalysisResult> | null>(null);
   const finishing = useRef(false);
+  const startedAt = useRef<number>(Date.now());
 
   const finish = useCallback(async () => {
     if (finishing.current) return;
@@ -59,10 +62,18 @@ export function LoadingScreen() {
       const pending = analysisPromise.current;
       if (!pending) throw new Error("Analysis was not started.");
       const result = await pending;
+      trackEvent("analysis_completed", {
+        engine: result.engine,
+        durationMs: Date.now() - startedAt.current,
+        findingsCount: result.findings.length,
+      });
       addAnalysis(result);
       router.replace("/analysis/results");
     } catch (err) {
       finishing.current = false;
+      trackEvent("analysis_failed", {
+        durationMs: Date.now() - startedAt.current,
+      });
       setErrorMessage(
         err instanceof Error && err.message
           ? err.message
@@ -92,9 +103,12 @@ export function LoadingScreen() {
     analysisPromise.current = promise;
 
     const started = Date.now();
+    startedAt.current = started;
+    setElapsedSeconds(0);
     const interval = setInterval(() => {
       if (!active) return;
       const elapsed = Date.now() - started;
+      setElapsedSeconds(Math.floor(elapsed / 1000));
       const rawNext = Math.min(100, Math.round((elapsed / DURATION_MS) * 100));
       const next = resolved ? rawNext : Math.min(92, rawNext);
       setProgress(next);
@@ -179,7 +193,12 @@ export function LoadingScreen() {
         </Link>
         <Link
           href="/dashboard"
-          className="font-label text-label-lg text-secondary-text transition-colors hover:text-navy"
+          onClick={() =>
+            trackEvent("analysis_abandoned", {
+              elapsedSeconds,
+            })
+          }
+          className="inline-flex min-h-[40px] items-center rounded px-2 font-label text-label-lg text-secondary-text transition-colors hover:text-navy"
         >
           Cancel
         </Link>
@@ -306,11 +325,21 @@ export function LoadingScreen() {
                 })}
               </ul>
 
+              {elapsedSeconds >= 5 && progress >= 90 ? (
+                <p
+                  role="status"
+                  className="rounded border border-border bg-background px-3 py-2 font-body text-body-sm text-secondary-text"
+                >
+                  Still working ({elapsedSeconds}s) — verifying every quote against
+                  your original request before displaying results.
+                </p>
+              ) : null}
+
               <div className="flex justify-end pt-2">
                 <button
                   type="button"
                   onClick={() => setSkip(true)}
-                  className="inline-flex items-center gap-1 font-label text-label-md text-primary hover:text-on-primary-container"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded px-2 font-label text-label-md text-primary hover:text-on-primary-container"
                 >
                   <span>View completed results</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

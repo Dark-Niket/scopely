@@ -53,6 +53,7 @@ export function usePendingRequest(): string {
 const EMPTY_FINDING_EDITS: Record<string, string> = {};
 const EMPTY_CHECKED: string[] = [];
 const EMPTY_QUESTION_REVIEWS: Record<string, QuestionReviewStatus> = {};
+const EMPTY_QUESTION_ANSWERS: Record<string, string> = {};
 
 export function useFindingEdits(analysisId: string | null): Record<string, string> {
   return useWorkspaceStore((state) =>
@@ -81,6 +82,16 @@ export function useQuestionReviews(
     analysisId
       ? (state.questionReviews?.[analysisId] ?? EMPTY_QUESTION_REVIEWS)
       : EMPTY_QUESTION_REVIEWS,
+  );
+}
+
+export function useQuestionAnswers(
+  analysisId: string | null,
+): Record<string, string> {
+  return useWorkspaceStore((state) =>
+    analysisId
+      ? (state.questionAnswers?.[analysisId] ?? EMPTY_QUESTION_ANSWERS)
+      : EMPTY_QUESTION_ANSWERS,
   );
 }
 

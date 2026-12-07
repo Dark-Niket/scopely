@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
-  RotateCcw,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -13,7 +12,8 @@ import { WorkspaceSkeleton } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { SAMPLE_REQUESTS } from "@/mocks/samples";
 import { isMockModeEnabled } from "@/services/analysis";
-import { MAX_REQUEST_LENGTH, validateRequest } from "@/lib/validation";
+import { MAX_REQUEST_LENGTH, MIN_REQUEST_LENGTH, validateRequest } from "@/lib/validation";
+import { trackEvent } from "@/lib/telemetry";
 import { cn } from "@/lib/utils";
 import {
   useHydrated,
@@ -29,7 +29,6 @@ export function DashboardScreen() {
 
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [sampleIndex, setSampleIndex] = useState(0);
   const initialised = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -40,8 +39,6 @@ export function DashboardScreen() {
     }
   }, [hydrated, pendingRequest]);
 
-  const sample = SAMPLE_REQUESTS[sampleIndex % SAMPLE_REQUESTS.length]!;
-
   function handleSubmit() {
     const result = validateRequest(value);
     if (!result.ok) {
@@ -50,12 +47,17 @@ export function DashboardScreen() {
       return;
     }
     setError(null);
+    trackEvent("project_created", { charCount: result.value.length });
+    trackEvent("analysis_started", {
+      charCount: result.value.length,
+      mode: isMockModeEnabled() ? "mock" : "api",
+    });
     startAnalysis(result.value);
     router.push("/analysis/loading");
   }
 
-  function insertSample() {
-    setValue(sample.request);
+  function insertSample(sampleRequest: string) {
+    setValue(sampleRequest);
     setError(null);
     requestAnimationFrame(() => {
       const textarea = textareaRef.current;
@@ -63,15 +65,6 @@ export function DashboardScreen() {
       textarea.focus();
       textarea.setSelectionRange(textarea.value.length, textarea.value.length);
     });
-  }
-
-  function cycleSample() {
-    const next = (sampleIndex + 1) % SAMPLE_REQUESTS.length;
-    setSampleIndex(next);
-    const nextSample = SAMPLE_REQUESTS[next]!;
-    setValue(nextSample.request);
-    setError(null);
-    requestAnimationFrame(() => textareaRef.current?.focus());
   }
 
   if (!hydrated) {
@@ -113,7 +106,7 @@ export function DashboardScreen() {
                     setError(null);
                     textareaRef.current?.focus();
                   }}
-                  className="font-label text-label-md text-secondary-text transition-colors hover:text-navy"
+                  className="inline-flex min-h-[40px] items-center rounded px-2 font-label text-label-md text-secondary-text transition-colors hover:text-navy"
                 >
                   Clear text
                 </button>
@@ -129,6 +122,12 @@ export function DashboardScreen() {
               onChange={(event) => {
                 setValue(event.target.value);
                 if (error) setError(null);
+              }}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                  event.preventDefault();
+                  handleSubmit();
+                }
               }}
               aria-invalid={error ? true : undefined}
               aria-describedby={cn(
@@ -151,7 +150,8 @@ export function DashboardScreen() {
                   className="font-mono text-mono-sm tabular-nums text-secondary-text"
                 >
                   {value.length.toLocaleString("en-US")} /{" "}
-                  {MAX_REQUEST_LENGTH.toLocaleString("en-US")} characters
+                  {MAX_REQUEST_LENGTH.toLocaleString("en-US")} characters · Min{" "}
+                  {MIN_REQUEST_LENGTH}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-secondary-text">
                   <ShieldCheck className="h-[15px] w-[15px]" aria-hidden="true" />
@@ -185,41 +185,41 @@ export function DashboardScreen() {
           </section>
 
           <section
-            aria-label="Example request"
+            aria-label="Example requests"
             className="flex flex-col gap-gutter-sm"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-label text-label-md text-secondary-text">
                 Try an example request
               </span>
-              <button
-                type="button"
-                onClick={cycleSample}
-                className="inline-flex items-center gap-1 font-label text-label-md text-primary hover:text-on-primary-container"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Try another example
-              </button>
+              <span className="hidden font-body text-body-sm text-secondary-text sm:inline">
+                Tip: press Ctrl+Enter (or Cmd+Enter) to analyse
+              </span>
             </div>
 
-            <button
-              type="button"
-              onClick={insertSample}
-              className="flex w-full items-start justify-between gap-gutter-md rounded-md border border-border bg-surface p-gutter-md text-left shadow-sm transition-colors hover:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
-            >
-              <div className="flex flex-col gap-1">
-                <span className="font-label text-label-lg text-navy">
-                  {sample.title}
-                </span>
-                <p className="font-body text-body-sm text-secondary-text text-pretty">
-                  {sample.summary}
-                </p>
-              </div>
-              <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 font-label text-label-md text-primary">
-                Insert
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </button>
+            <div className="grid grid-cols-1 gap-gutter-sm md:grid-cols-3">
+              {SAMPLE_REQUESTS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => insertSample(item.request)}
+                  className="flex min-h-[40px] flex-col justify-between gap-2 rounded-md border border-border bg-surface p-gutter-md text-left shadow-sm transition-colors hover:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+                >
+                  <div className="flex flex-col gap-1">
+                    <span className="font-label text-label-lg text-navy">
+                      {item.title}
+                    </span>
+                    <p className="line-clamp-2 font-body text-body-sm text-secondary-text text-pretty">
+                      {item.summary}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 font-label text-label-md text-primary">
+                    Insert example
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </button>
+              ))}
+            </div>
           </section>
         </div>
       </div>

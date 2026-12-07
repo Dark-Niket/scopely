@@ -123,13 +123,13 @@ export function LandingPage() {
 
           <div className="flex items-center gap-gutter-sm">
             <Link
-              href="/dashboard"
+              href="/recent"
               className={buttonStyles({ variant: "tertiary", size: "sm" })}
             >
-              Login
+              Recent Activity
             </Link>
             <Link href="/dashboard" className={buttonStyles({ size: "md" })}>
-              Get Started
+              Open Workspace
             </Link>
           </div>
         </div>

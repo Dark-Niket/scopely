@@ -105,16 +105,31 @@ export async function syncQuestionReview(
   projectId: string,
   questionId: string,
   reviewStatus: QuestionReviewStatus,
+  clientAnswer?: string | null,
 ): Promise<void> {
+  const payload: {
+    reviewStatus: QuestionReviewStatus;
+    clientAnswer?: string | null;
+  } = { reviewStatus };
+  if (clientAnswer !== undefined) {
+    payload.clientAnswer = clientAnswer;
+  }
   const res = await fetch(
     `/api/v1/projects/${projectId}/questions/${questionId}`,
     {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reviewStatus }),
+      body: JSON.stringify(payload),
     },
   );
   await parseApiResponse<{ updated: boolean }>(res);
+}
+
+export async function deleteProject(projectId: string): Promise<void> {
+  const res = await fetch(`/api/v1/projects/${projectId}`, {
+    method: "DELETE",
+  });
+  await parseApiResponse<{ deleted: boolean }>(res);
 }
 
 export interface RemoteProjectSummary {
