@@ -6,5 +6,8 @@ import type { AnalysisResult } from "@/types/analysis";
  * without changing any caller.
  */
 export interface AnalysisService {
-  analyse(input: string): Promise<AnalysisResult>;
+  analyse(
+    input: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<AnalysisResult>;
 }

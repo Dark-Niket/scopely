@@ -15,10 +15,10 @@
 | P2-08 | M1 | Install Phase 1 + Phase 2 npm dependencies | COMPLETED | `npm install` + AI/Drizzle/pg |
 | P2-09 | M1 | Implement server env, logger, rate limiter, session cookie | COMPLETED | Unit tests passing |
 | P2-10 | M1 | Implement Drizzle schema, DB client, migrations, `/api/v1/health` | COMPLETED | `drizzle/0000_rare_barracuda.sql` |
-| P2-11 | M2 | Implement `AIProvider`, `AnthropicProvider`, `scope-analysis-v1` prompt | NOT STARTED | |
-| P2-12 | M2 | Implement 8-step pipeline & quote/schema output validator | NOT STARTED | |
-| P2-13 | M2 | Implement `POST /api/v1/analyses` | NOT STARTED | |
-| P2-14 | M3 | Implement DB repositories & `/api/v1/projects/*` routes | NOT STARTED | |
-| P2-15 | M4 | Implement `ApiAnalysisService` & wire frontend screens | NOT STARTED | |
-| P2-16 | M5 | Add security headers, AI eval dataset, integration & e2e tests | NOT STARTED | |
-| P2-17 | M6 | Verify production build, update `CHANGELOG.md`, commit & push | NOT STARTED | |
+| P2-11 | M2 | Implement `AIProvider`, OpenRouter/Groq/Gemini/Anthropic adapters, `scope-analysis-v1` | COMPLETED | `:free` guard on OpenRouter |
+| P2-12 | M2 | Implement 8-step pipeline & quote/schema output validator | COMPLETED | Rejects fabricated quotes |
+| P2-13 | M2 | Implement `POST /api/v1/analyses` | COMPLETED | Rate-limited + validated |
+| P2-14 | M3 | Implement DB repositories & `/api/v1/projects/*` routes | COMPLETED | Session-scoped CRUD |
+| P2-15 | M4 | Implement `ApiAnalysisService` & wire frontend screens | COMPLETED | Honest errors + API sync |
+| P2-16 | M5 | Add security headers, AI eval dataset, integration & unit tests | COMPLETED | 82 tests passing |
+| P2-17 | M6 | Verify production build, update `CHANGELOG.md`, commit & push | COMPLETED | 85 tests + build pass |

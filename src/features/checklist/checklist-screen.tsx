@@ -13,6 +13,8 @@ import {
   useHydrated,
 } from "@/store/hooks";
 import { useWorkspaceStore } from "@/store/workspace";
+import { syncDeliverableStatus } from "@/services/analysis";
+import { useToast } from "@/components/ui/toast";
 import type { Deliverable } from "@/types/analysis";
 
 function toneForDeliverable(item: Deliverable): BadgeTone {
@@ -28,6 +30,7 @@ export function ChecklistScreen() {
     (state) => state.toggleDeliverable,
   );
   const checkedIds = useCheckedDeliverables(view?.analysis.id ?? null);
+  const { showToast } = useToast();
 
   if (!hydrated) {
     return (
@@ -177,9 +180,22 @@ export function ChecklistScreen() {
                       <input
                         type="checkbox"
                         checked={isChecked}
-                        onChange={() =>
-                          toggleDeliverable(analysis.id, item.id)
-                        }
+                        onChange={() => {
+                          const nextCompleted = !isChecked;
+                          toggleDeliverable(analysis.id, item.id);
+                          if (analysis.projectId) {
+                            void syncDeliverableStatus(
+                              analysis.projectId,
+                              item.id,
+                              nextCompleted,
+                            ).catch(() =>
+                              showToast(
+                                "Updated locally, but server sync failed",
+                                "error",
+                              ),
+                            );
+                          }
+                        }}
                         className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-primary focus:ring-brand-blue"
                       />
                       <span className="flex flex-col gap-0.5">
