@@ -4,7 +4,7 @@
 
 Scopely turns vague client requests into structured project briefs. It separates what the client actually confirmed from what is ambiguous, flags the information that is still missing, and drafts prioritised clarification questions you can send back.
 
-This repository is the **Phase 1 frontend prototype**: a fully interactive, deterministic, offline-first application with no backend, accounts, external APIs, or real AI. Everything runs in the browser and is labelled honestly as simulated.
+This repository contains **Scopely** (Phase 1–3): a full-stack Next.js 15 application with versioned `/api/v1/*` routes, PostgreSQL + Drizzle ORM persistence, multi-provider AI scope analysis (`gemini`, `openrouter`, `groq`, `anthropic`) with strict verbatim-quote verification, and an offline deterministic `mock` mode (`NEXT_PUBLIC_ANALYSIS_MODE=mock`).
 
 ---
 
@@ -50,14 +50,16 @@ The disappearing **Templates** item and brief **Export** action are deliberately
 
 - **Next.js 15** App Router, **React 19**, **TypeScript** strict
 - **Tailwind CSS 3.4** with the supplied Stitch design tokens
-- **Zustand 5** with `persist` and a versioned localStorage key
-- **Zod** for request validation
+- **Zustand 5** with `persist` and a versioned localStorage key (`scopely-workspace-v1`)
+- **PostgreSQL + Drizzle ORM** for session-scoped project, analysis, brief, deliverable, and question persistence
+- **Multi-provider AI** (`gemini`, `openrouter`, `groq`, `anthropic`) with failover and strict verbatim-quote validation
+- **Zod** for request and output validation
 - **Lucide React** for icons
 - **Vitest + React Testing Library** for unit/component tests
 - **Playwright** for browser tests
 - Self-hosted **Inter** and **JetBrains Mono** via Fontsource
 
-No runtime network calls are made. Fonts and assets are bundled locally.
+Fonts and UI assets are bundled locally. In `api` mode, requests are sent to `/api/v1/*`, PostgreSQL, and the configured AI provider; in `mock` mode, no runtime network calls are made.
 
 ---
 

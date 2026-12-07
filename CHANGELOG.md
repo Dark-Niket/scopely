@@ -2,6 +2,24 @@
 
 All notable changes to Scopely are recorded here. The project follows a lightweight version of Keep a Changelog and uses semantic versioning for the prototype.
 
+## [0.3.0] — 2026-12-07
+
+Phase 3: Product Validation, AI Evaluation & Production Reliability.
+
+### Added
+
+- Expanded AI evaluation dataset (`tests/eval/dataset.json`) to all 12 required scenarios (clear, vague, short, contradictory, unrealistic deadline, multi-deliverable, missing budget, ambiguous tech, conflicting constraints, irrelevant info, prompt injection, sufficient info).
+- Phase 3 audit and validation reports (`PHASE_3_INITIAL_AUDIT.md`, `AI_EVALUATION_DATASET.md`, `AI_EVALUATION_RESULTS.md`, `END_TO_END_TEST_RESULTS.md`, `SECURITY_AUDIT.md`, `PRIVACY_REVIEW.md`, `PERFORMANCE_REPORT.md`, `UX_REVIEW.md`, `PHASE_3_ISSUES.md`, `PHASE_3_ROADMAP.md`, `PHASE_3_TASK_TRACKER.md`).
+- Regression tests for HMAC session cookie enforcement (`session.test.ts`), UUID path validation (`errors.test.ts`, `brief/route.test.ts`), and 1-char/all-rejected quote guards (`output-validator.test.ts`).
+- Live DB probe support on `GET /api/v1/health?probe=db` and server-backed project loading in `RecentScreen`.
+
+### Fixed
+
+- **P0:** Enforced HMAC-SHA256 signing/verification on `scopely_session` cookies even when `SESSION_SECRET` is unset (using a CSPRNG process-ephemeral secret instead of accepting raw unsigned UUIDs).
+- **P0:** Replaced misleading *"Nothing is sent to a server"* / *"Saved in this browser only"* copy with mode-aware disclosures across Landing, Dashboard, Brief Editor, Recent Activity, and Workspace Shell.
+- **P1:** Added `requireUuid()` validation on all `/api/v1/projects/[id]/*` and `/api/v1/analyses/[id]` routes; moved Gemini API key to `x-goog-api-key` header; added `AnthropicProvider` to `buildDefaultFailoverChain()`; wired quote-verification failures into `FallbackAIProvider` failover; persisted question review statuses in Zustand.
+- **P2:** Capped `LoadingScreen` simulated progress at 92% until API completion; enabled `MAX_RETRIES = 1` in `OpenAICompatProvider`; added expired-bucket pruning in `rate-limit.ts`; updated `README.md` and `package.json`.
+
 ## [0.2.0] — 2026-12-07
 
 Phase 2: Backend API, AI Integration, and Persistent Data.

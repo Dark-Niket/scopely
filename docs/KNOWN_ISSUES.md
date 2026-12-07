@@ -1,6 +1,14 @@
 # Known Issues and Limitations
 
-This file records honest limitations of the Phase 1 prototype. Nothing here is hidden from the UI.
+This file records honest limitations of Scopely (updated for Phase 3). Nothing here is hidden from the UI.
+
+## Phase 3 Open Limitations
+
+- **Rate limiting:** In-memory sliding-window (`rate-limit.ts`) is per-instance and applies to `POST /api/v1/analyses`; `400` validation errors without a session cookie do not hit the per-session bucket. Distributed Redis/IP rate limiting is recommended for multi-instance production.
+- **AI failover tail latency:** Sequential failover across multiple providers/models can take up to ~85s (`eval-08`), which may exceed default serverless HTTP timeouts.
+- **Database TLS:** `src/server/db/index.ts` uses `rejectUnauthorized: false` when SSL is enabled.
+- **UI gaps:** No UI button yet for `DELETE /api/v1/projects/[id]` or editing `clientAnswer` on `/questions`.
+- **Accounts:** Access control is anonymous `HttpOnly` session cookie scoping (`scopely_session`), not multi-device user accounts.
 
 ## Product scope
 
