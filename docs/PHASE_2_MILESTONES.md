@@ -14,7 +14,7 @@
 - **Deliverables:** `src/server/**`, `drizzle/**`, `/api/v1/health`, `.env.example`.
 - **Acceptance Criteria:** `npm run typecheck`, `npm run lint`, and `npm test` pass; `/api/v1/health` returns valid status JSON.
 - **Testing:** Unit tests for env validation, rate limiter, error helper, and health route.
-- **Status:** NOT STARTED
+- **Status:** COMPLETED
 
 ## M2 — AI Engine
 - **Tasks:** Implement `AIProvider` interface, `AnthropicProvider`, `scope-analysis-v1` prompt with injection defense, 8-step pipeline, `output-validator.ts` with verbatim quote verification, and `POST /api/v1/analyses`.

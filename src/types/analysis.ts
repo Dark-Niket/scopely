@@ -22,17 +22,25 @@ export const FINDING_CATEGORIES = [
 ] as const;
 export type FindingCategory = (typeof FINDING_CATEGORIES)[number];
 
+export interface FindingEvidence {
+  quote: string | null;
+  verified: boolean;
+}
+
 export interface Finding {
   id: string;
   status: FindingStatus;
   statement: string;
   detail?: string;
   quote: string | null;
+  evidence?: FindingEvidence;
   category: FindingCategory;
 }
 
 export const QUESTION_PRIORITIES = ["high", "medium", "low"] as const;
 export type QuestionPriority = (typeof QUESTION_PRIORITIES)[number];
+
+export type QuestionReviewStatus = "open" | "sent" | "resolved" | "dismissed";
 
 export interface ClarificationQuestion {
   id: string;
@@ -41,6 +49,8 @@ export interface ClarificationQuestion {
   reason: string;
   relatedFindingId: string | null;
   label: string;
+  reviewStatus?: QuestionReviewStatus;
+  clientAnswer?: string | null;
 }
 
 export const BRIEF_FIELD_IDS = [
@@ -78,12 +88,32 @@ export interface Deliverable {
   pendingLabel: DeliverableLabel;
 }
 
+export type AnalysisSource = "ai" | "mock" | "cache";
+
+export interface AnalysisTokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+}
+
+export interface AnalysisMetadata {
+  provider: string;
+  model: string;
+  promptVersion: string;
+  durationMs: number;
+  tokenUsage: AnalysisTokenUsage | null;
+  cached: boolean;
+}
+
 export interface AnalysisResult {
   id: string;
+  projectId?: string;
   projectTitle: string;
   request: string;
   createdAt: string;
   engine: "mock" | "ai";
+  source?: AnalysisSource;
+  metadata?: AnalysisMetadata;
   findings: Finding[];
   questions: ClarificationQuestion[];
   brief: BriefField[];
