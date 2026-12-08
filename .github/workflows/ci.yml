@@ -22,3 +22,7 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_ANALYSIS_MODE: mock
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          NEXT_PUBLIC_ANALYSIS_MODE: mock

@@ -19,6 +19,7 @@ export async function GET(): Promise<NextResponse> {
       aiProvider: env.aiProvider,
       aiConfigured,
       databaseConfigured,
+      sessionSecretConfigured: Boolean(env.sessionSecret),
       timestamp: new Date().toISOString(),
     },
   });
