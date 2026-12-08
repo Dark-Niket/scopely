@@ -154,9 +154,3 @@ Start with:
 - [`docs/FUTURE_SCOPE.md`](docs/FUTURE_SCOPE.md) — what Phase 2 could become
 
 Contributor and agent guidance lives in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
-
----
-
-## Phase boundary
-
-Phase 1 is intentionally frontend-only. The mock analyser is deterministic and rule-based. It does not understand language, call a model, or claim to. Any future AI integration must implement the existing `AnalysisService` contract and preserve the quote and missing-data invariants documented in `docs/`.
