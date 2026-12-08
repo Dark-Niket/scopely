@@ -158,7 +158,7 @@ export function DashboardScreen() {
                     <span className="font-body text-body-sm">
                       {mockMode
                         ? "Mock mode: this request is analysed locally in your browser and not sent to a server."
-                        : "Your request is analysed through Scopely. Saved workspace edits stay in this browser and sync when available."}
+                        : "Your request is sent to Scopely's AI provider to generate the brief. Avoid pasting passwords or secrets. History is tied to this browser session."}
                     </span>
                   </span>
                 </div>

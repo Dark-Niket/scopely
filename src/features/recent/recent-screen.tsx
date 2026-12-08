@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock, History, Plus } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Clock, History, Plus, Trash2 } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { EmptyState, WorkspaceSkeleton } from "@/components/empty-state";
-import { buttonStyles } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 import { countsForAnalysis } from "@/lib/selectors";
 import { relativeDate, formatDate } from "@/lib/utils";
 import { useAnalyses, useCurrentAnalysis, useHydrated } from "@/store/hooks";
@@ -15,6 +17,9 @@ export function RecentScreen() {
   const analyses = useAnalyses();
   const current = useCurrentAnalysis();
   const loadAnalysis = useWorkspaceStore((state) => state.loadAnalysis);
+  const clearWorkspace = useWorkspaceStore((state) => state.clearWorkspace);
+  const { showToast } = useToast();
+  const [confirmClear, setConfirmClear] = useState(false);
 
   if (!hydrated) {
     return (
@@ -106,10 +111,42 @@ export function RecentScreen() {
         )}
 
         {analyses.length > 0 ? (
-          <div className="rounded-md border border-border bg-surface px-gutter-md py-3">
+          <div className="flex flex-col justify-between gap-gutter-sm rounded-md border border-border bg-surface px-gutter-md py-3 sm:flex-row sm:items-center">
             <p className="font-body text-body-sm text-secondary-text">
               Recent activity is stored on this device for convenience. Clearing site data removes local history. If server sync is unavailable, this device may be the only copy.
             </p>
+            {confirmClear ? (
+              <div className="flex shrink-0 items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setConfirmClear(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    clearWorkspace();
+                    setConfirmClear(false);
+                    showToast("Local workspace history cleared");
+                  }}
+                >
+                  Confirm Clear
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="tertiary"
+                size="sm"
+                className="w-fit shrink-0"
+                onClick={() => setConfirmClear(true)}
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Clear local history
+              </Button>
+            )}
           </div>
         ) : null}
       </div>

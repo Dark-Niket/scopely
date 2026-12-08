@@ -3,10 +3,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
+  Briefcase,
+  Building2,
   CheckCircle2,
+  Code2,
   HelpCircle,
   MessagesSquare,
   Quote,
+  ShieldCheck,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { buttonStyles } from "@/components/ui/button";
@@ -40,7 +44,7 @@ const steps = [
     step: "Step 1",
     title: "Paste the raw request",
     description:
-      "Drop in an email, Slack message, or discovery call note. Nothing is sent to a server.",
+      "Drop in an email, Slack message, or discovery call note. Scopely analyses the text without inventing requirements.",
   },
   {
     step: "Step 2",
@@ -80,6 +84,50 @@ const previewFindings = [
   },
 ];
 
+const audiences = [
+  {
+    title: "Freelancers & solo consultants",
+    description:
+      "Turn messy client emails into clear deliverables and client-ready follow-up questions before you write a fixed-price quote.",
+    icon: Briefcase,
+  },
+  {
+    title: "Small digital agencies",
+    description:
+      "Standardise project intake so account leads and developers align on confirmed facts and missing constraints before estimation.",
+    icon: Building2,
+  },
+  {
+    title: "Indie founders & product leads",
+    description:
+      "Convert rough stakeholder notes into structured briefs with explicit To be confirmed fields before sprint planning.",
+    icon: Code2,
+  },
+];
+
+const faqs = [
+  {
+    question: "How does Scopely avoid AI hallucinations?",
+    answer:
+      "Every Confirmed or Unclear finding must include a verbatim quote from your original request. Any requirement without a matching quote is rejected, and missing details are always labelled To be confirmed.",
+  },
+  {
+    question: "Does Scopely replace project managers or SOWs?",
+    answer:
+      "No. Scopely is a decision-support tool for clarifying scope upstream. You still review feasibility, pricing, timelines, and formal contracts with your client.",
+  },
+  {
+    question: "Do I need an account to try Scopely?",
+    answer:
+      "No account is required right now. Your workspace is tied to your browser session so you can test the full workflow immediately. Because sessions are browser-scoped, clearing cookies or switching devices will start a fresh workspace.",
+  },
+  {
+    question: "How is my project request handled?",
+    answer:
+      "In live API mode, your request text is sent over HTTPS to Scopely's server and the configured AI provider solely to generate your analysis. Request bodies are never written to server logs, and you can delete projects from your workspace at any time.",
+  },
+];
+
 export function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col">
@@ -114,22 +162,28 @@ export function LandingPage() {
               How It Works
             </a>
             <a
-              href="#about"
+              href="#who-it-is-for"
               className="font-label text-label-lg text-secondary-text transition-colors hover:text-navy"
             >
-              About
+              Who It&apos;s For
+            </a>
+            <a
+              href="#faq"
+              className="font-label text-label-lg text-secondary-text transition-colors hover:text-navy"
+            >
+              FAQ
             </a>
           </nav>
 
           <div className="flex items-center gap-gutter-sm">
             <Link
-              href="/dashboard"
+              href="/recent"
               className={buttonStyles({ variant: "tertiary", size: "sm" })}
             >
-              Login
+              Recent Projects
             </Link>
             <Link href="/dashboard" className={buttonStyles({ size: "md" })}>
-              Get Started
+              Open Workspace
             </Link>
           </div>
         </div>
@@ -355,6 +409,85 @@ export function LandingPage() {
           </div>
         </section>
 
+        <section
+          id="who-it-is-for"
+          className="border-y border-border bg-surface py-section"
+        >
+          <div className="mx-auto max-w-6xl px-gutter-md lg:px-gutter-xl">
+            <div className="mb-gutter-xl max-w-2xl">
+              <h2 className="mb-2 font-headline text-headline-lg text-navy">
+                Who should use Scopely
+              </h2>
+              <p className="font-body text-body-md text-secondary-text text-pretty">
+                Designed for client-facing builders who need to catch ambiguity
+                early—before quoting, designing, or writing code.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
+              {audiences.map((audience) => {
+                const Icon = audience.icon;
+                return (
+                  <article
+                    key={audience.title}
+                    className="flex h-full flex-col gap-gutter-sm rounded-md border border-border bg-background p-gutter-lg"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded bg-primary-container text-on-primary-container">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-1 font-title text-title-md text-navy">
+                      {audience.title}
+                    </h3>
+                    <p className="font-body text-body-md text-secondary-text text-pretty">
+                      {audience.description}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="faq"
+          className="mx-auto max-w-6xl px-gutter-md py-section lg:px-gutter-xl"
+        >
+          <div className="mb-gutter-xl flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="mb-2 font-headline text-headline-lg text-navy">
+                Frequently asked questions
+              </h2>
+              <p className="font-body text-body-md text-secondary-text">
+                Straightforward answers on how Scopely works, its limits, and
+                how your requests are handled.
+              </p>
+            </div>
+            <div className="inline-flex items-center gap-2 font-label text-label-md text-secondary-text">
+              <ShieldCheck
+                className="h-4 w-4 text-primary"
+                aria-hidden="true"
+              />
+              <span>No account required to start</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-2">
+            {faqs.map((item) => (
+              <article
+                key={item.question}
+                className="flex flex-col gap-2 rounded-md border border-border bg-surface p-gutter-lg"
+              >
+                <h3 className="font-title text-title-md text-navy">
+                  {item.question}
+                </h3>
+                <p className="font-body text-body-md text-secondary-text text-pretty">
+                  {item.answer}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section id="about" className="mx-auto max-w-6xl px-gutter-md pb-section lg:px-gutter-xl">
           <div className="flex flex-col items-start justify-between gap-gutter-lg rounded-lg bg-navy p-gutter-xl text-on-secondary md:flex-row md:items-center">
             <div className="flex max-w-xl flex-col gap-2">
@@ -382,10 +515,10 @@ export function LandingPage() {
           <div className="flex items-center gap-2">
             <span className="font-label text-label-lg text-navy">Scopely</span>
             <span className="font-body text-body-sm text-secondary-text">
-              AI-Powered Project Scope Clarification
+              Evidence-Backed Project Scope Clarification
             </span>
           </div>
-          <div className="flex items-center gap-gutter-lg">
+          <div className="flex flex-wrap items-center gap-gutter-lg">
             <a
               href="#features"
               className="font-body text-body-sm text-secondary-text hover:text-navy"
@@ -397,6 +530,18 @@ export function LandingPage() {
               className="font-body text-body-sm text-secondary-text hover:text-navy"
             >
               How It Works
+            </a>
+            <a
+              href="#who-it-is-for"
+              className="font-body text-body-sm text-secondary-text hover:text-navy"
+            >
+              Who It&apos;s For
+            </a>
+            <a
+              href="#faq"
+              className="font-body text-body-sm text-secondary-text hover:text-navy"
+            >
+              FAQ
             </a>
             <Link
               href="/dashboard"
