@@ -16,6 +16,50 @@ export const GROQ_FREE_TIER_MODELS = new Set([
   "gemma2-9b-it",
 ]);
 
+const GROQ_SCHEMA_INSTRUCTIONS = `You MUST return ONLY a single valid JSON object (no preamble, no explanation, no markdown code fences) matching this exact structure:
+{
+  "projectTitle": "string (1-200 chars)",
+  "findings": [
+    {
+      "id": "string (e.g. f1)",
+      "status": "confirmed" | "unclear" | "missing",
+      "statement": "string (1-500 chars)",
+      "detail": "string (optional, empty string if none)",
+      "quote": "string (verbatim substring of original request for confirmed/unclear, or null for missing)",
+      "category": "deliverable" | "constraint" | "timeline" | "budget" | "audience" | "technical" | "ownership" | "other"
+    }
+  ],
+  "questions": [
+    {
+      "id": "string (e.g. q1)",
+      "priority": "high" | "medium" | "low",
+      "question": "string (1-500 chars)",
+      "reason": "string (1-500 chars)",
+      "relatedFindingId": "string | null",
+      "label": "string (1-160 chars)"
+    }
+  ],
+  "brief": [
+    {
+      "id": "overview" | "objectives" | "scope" | "timeline" | "budget" | "constraints",
+      "label": "string (1-100 chars)",
+      "value": "string (or 'To be confirmed.')",
+      "status": "confirmed" | "partial" | "unclear" | "missing",
+      "statusLabel": "string (1-64 chars)"
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "string (e.g. d1)",
+      "title": "string (1-200 chars)",
+      "description": "string (1-500 chars)",
+      "group": "confirmed" | "pending",
+      "pendingLabel": "Confirmed" | "Pending" | "To be confirmed"
+    }
+  ],
+  "defaultChecked": ["string (deliverable ids)"]
+}`;
+
 export class GroqProvider implements AIProvider {
   readonly name = "groq";
   private readonly inner: OpenAICompatProvider;
@@ -45,6 +89,7 @@ export class GroqProvider implements AIProvider {
       endpointUrl: "https://api.groq.com/openai/v1/chat/completions",
       apiKey: resolvedKey,
       model: resolvedModel,
+      responseFormatJsonObject: true,
     });
   }
 
@@ -54,6 +99,9 @@ export class GroqProvider implements AIProvider {
     userPrompt: string;
     signal?: AbortSignal;
   }): Promise<AIAnalysisRawResponse> {
-    return this.inner.analyseScope(params);
+    return this.inner.analyseScope({
+      ...params,
+      systemPrompt: `${params.systemPrompt}\n\n${GROQ_SCHEMA_INSTRUCTIONS}`,
+    });
   }
 }

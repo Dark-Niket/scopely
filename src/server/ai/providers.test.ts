@@ -90,6 +90,47 @@ describe("AI Provider Adapters", () => {
     expect(res.tokenUsage?.totalTokens).toBe(30);
   });
 
+  it("GroqProvider sends response_format json_object and strips markdown fences", async () => {
+    const expected = validPayload("Groq Fenced");
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          model: "openai/gpt-oss-120b",
+          choices: [
+            {
+              message: {
+                content: `\`\`\`json\n${JSON.stringify(expected)}\n\`\`\``,
+              },
+            },
+          ],
+          usage: { prompt_tokens: 12, completion_tokens: 18, total_tokens: 30 },
+        }),
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const provider = new GroqProvider("gsk-test", "openai/gpt-oss-120b");
+    const res = await provider.analyseScope({
+      request: "Build a website",
+      systemPrompt: "sys",
+      userPrompt: "user",
+    });
+
+    expect(res.provider).toBe("groq");
+    expect(res.payload).toEqual(expected);
+    const [, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      { body: string },
+    ];
+    const sent = JSON.parse(init.body) as {
+      response_format?: { type: string };
+      messages: Array<{ role: string; content: string }>;
+    };
+    expect(sent.response_format).toEqual({ type: "json_object" });
+    expect(sent.messages[0]?.content).toContain("aiRawAnalysisSchema".replace("aiRawAnalysisSchema", "projectTitle"));
+  });
+
   it("GroqProvider parses structured response", async () => {
     const expected = validPayload("Groq Site");
     vi.stubGlobal(

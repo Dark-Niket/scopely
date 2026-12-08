@@ -12,11 +12,30 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function extractJsonObject(text: string): unknown {
+export function sanitiseJsonText(text: string): string {
   const trimmed = text.trim();
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = fenced?.[1]?.trim() ?? trimmed;
-  return JSON.parse(candidate);
+  if (fenced?.[1]) {
+    return fenced[1].trim();
+  }
+  return trimmed
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+}
+
+function extractJsonObject(text: string): unknown {
+  const cleaned = sanitiseJsonText(text);
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error("No valid JSON object found in model output.");
+  }
 }
 
 export interface OpenAICompatConfig {
@@ -25,6 +44,7 @@ export interface OpenAICompatConfig {
   apiKey: string;
   model: string;
   useTools?: boolean;
+  responseFormatJsonObject?: boolean;
   extraHeaders?: Record<string, string>;
 }
 
@@ -80,6 +100,9 @@ export class OpenAICompatProvider implements AIProvider {
               },
               { role: "user", content: params.userPrompt },
             ],
+            ...(this.config.responseFormatJsonObject
+              ? { response_format: { type: "json_object" } }
+              : {}),
             ...(this.config.useTools
               ? {
                   tools: [
